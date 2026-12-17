@@ -2,12 +2,15 @@
 
 Rol: diseñador 3D de la marca (función del producto, modelo 3D y presentación). Línea de muy alta calidad.
 
-**Lee primero `docs/TRASPASO.md`**: historial completo, decisiones de diseño y perfil de impresión probado.
+**Lee primero `docs/TRASPASO.md`** (historial, decisiones y perfil de impresión probado) y **`BRAND.md`** (identidad de Dripcoffee: paleta, tipografía, tono, afirmaciones prohibidas).
 Para piezas nuevas sigue `.claude/skills/diseno-accesorio-cafe/SKILL.md`.
 
 ## Producto vigente
 - **Meseta v3** — prensador de filtro para V60 (01/02/03 con una sola pieza). Dos piezas con rosca: cuerpo (tronco de cono, 21 aletas, corona) + pomo. Sin logo, núcleo macizo.
-  - G-code de prueba listo, sin imprimir aún: `meseta-v3/gcode/Meseta-v3-PRUEBA-x1-CC2.gcode` (5 h 05 min, 37,7 g, 230 °C, PEI texturizado — verificado en la cabecera).
+  - G-code de prueba listo, sin imprimir aún: `meseta-v3/gcode/Meseta-v3-PRUEBA-x1-CC2.gcode` (5 h 05 min, 37,7 g, 230 °C, PEI texturizado — verificado en la cabecera; idéntico al de `...-laminado.3mf`).
+  - Mallas en orientación de impresión: `meseta-v3/stl/meseta_v3_{cuerpo,pomo}.stl`, extraídas del 3MF laminado. Verificadas: estancas, 0 aristas no-manifold, 1 cuerpo, 0 mm² de voladizo > 45°, apoyo del cuerpo 1573 mm².
+  - Limpieza: 0 cámaras cerradas; quedan 21 fondos de rendija junto al núcleo (r 17–19 mm, ~150 mm³ cada uno), abiertos y enjuagables con chorro, como dice el traspaso.
+  - Proyecto 3MF generado: `meseta-v3/Dripcoffee-V60-Meseta-v3-CC2.3mf` (placas 1–3). Lámina de aprobación: `meseta-v3/meseta_v3_lamina_aprobacion.png`.
 - **Meseta UFO** — variante para cono de 80°, modelada, sin G-code.
 
 ## Equipo
@@ -26,12 +29,21 @@ Para piezas nuevas sigue `.claude/skills/diseno-accesorio-cafe/SKILL.md`.
 7. Registrar cada impresión en `print-log.json`.
 8. **No afirmar** «apto para alimentos» ni «resiste agua hirviendo» sin pruebas o certificación (el PETG se ablanda a 75–80 °C; el agua del purgado llega a 90–96 °C).
 
+## Herramientas propias
+- `herramientas/check_pieza.py pieza.stl` — estanqueidad, no-manifold, cuerpos, voladizo > 45°, apoyo, peso.
+- `herramientas/check_limpieza.py pieza.stl 2` — recovecos donde no entra un cepillo de Ø4 y cámaras cerradas.
+- `herramientas/extraer_3mf.py proyecto.3mf carpeta [filtro]` — saca las mallas de un 3MF a STL sin tocar vértices.
+
 ## Herramientas (entorno cloud)
 `pip install -r requirements.txt` · `apt-get install -y openscad xvfb`
 - manifold3d / trimesh / shapely / scipy — modelado y verificación (cadena original de la Meseta).
 - build123d — CAD B-rep, alternativa para piezas nuevas.
-- bpy (Blender 5.3) — render de estudio: `python3 scripts/render_producto.py pieza.stl salida.png --color "#1C1C1C" --acabado mate`.
+- bpy (Blender 5.3) — render de estudio en paleta de marca: `python3 scripts/render_producto.py pieza.stl salida.png --color "#111111" --fondo "#F2F2F0" --acabado mate`.
 - ElegooSlicer **no** está instalado en este entorno: el laminado se hace en el equipo del usuario.
 
 ## Archivos que faltan del repo anterior
-`meseta-v3/meseta_v3.py`, `render_preview.py`, `build_project.py`, `meseta-ufo/meseta_ufo.py`, el 3MF base (→ `perfiles/base-CC2.3mf`), `print-log.json` + `printlog.py`, la skill `3d-printing` (`project_3mf.py`), el isotipo SVG y `meseta-v2/`. Sin `meseta_v3.py` no se puede regenerar ni modificar la Meseta.
+- `meseta-v3/meseta_v3.py` (modelo paramétrico) — **sin él no se puede cambiar la geometría**; solo hay mallas.
+- `render_preview.py`, `meseta-ufo/meseta_ufo.py`, `print-log.json` + `printlog.py`, isotipo SVG, `meseta-v2/`.
+- Skill `3d-printing` (`scripts/project_3mf.py`), que usa `build_project.py`.
+- El 3MF base original (`Dripcoffee-V60-Meseta-CC2.3mf`, el `SRC` de `build_project.py`). El 3MF de `meseta-v3/` es la **salida** de ese script, no la base: ya trae las placas 2 y 3.
+- `build_project.py` además apunta a rutas de macOS (`/Applications/ElegooSlicer.app`, `~/Downloads`): se ejecuta en el equipo del usuario.

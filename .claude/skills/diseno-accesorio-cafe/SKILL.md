@@ -36,12 +36,12 @@ Con `trimesh`:
 Laminado: perfil probado de `docs/TRASPASO.md` §3 (PETG, 230 °C, PEI texturizado 65 °C, capa 0,12, 3 paredes Arachne, gyroid 15 %, planchado). Documenta en la FICHA tiempo y gramos, y registra la impresión en `print-log.json`.
 
 ## 4. Presentación
-- Render de estudio: `python3 scripts/render_producto.py export/<slug>.stl render/<slug>_34.png --color "<hex>" --acabado mate|satin|brillo --fondo "#EDE6DC"`.
+- Render de estudio: `python3 scripts/render_producto.py export/<slug>.stl render/<slug>_34.png --color "<hex>" --acabado mate|satin|brillo --fondo "#F2F2F0"`.
   - Vistas: 3/4 (`--angulo 35 --elevacion 28`), frontal (`--angulo 0 --elevacion 8`), cenital (`--elevacion 80`).
   - Final: `--muestras 256 --ancho 2000 --alto 2000`; borrador: `--muestras 32 --ancho 800 --alto 800`.
 - **Mira cada render** antes de entregarlo (exposición, encuadre, que la pieza se lea bien). Repetir si no.
-- Paleta sugerida: negro carbón `#1C1C1C`, piedra `#D9D3C7`, arena `#C8B8A2`, terracota `#B5654A`, fondo cálido `#EDE6DC`.
-- Ficha comercial en la FICHA.md: nombre, frase de valor (una línea), 3 beneficios funcionales, medidas, material, cuidados.
+- Paleta y estilo: **`BRAND.md`** manda. Pieza en tinta `#111111`, fondo gris cálido `#F2F2F0`; latón `#B39256` solo como línea fina, nunca relleno. Una sola idea por pieza; sin marcos, degradados ni colores fuera de paleta.
+- Ficha comercial en la FICHA.md (tono de `BRAND.md`: experto y cercano, datos reales, nunca «barato»/«oferta», sin cifras inventadas): nombre, frase de valor (una línea), 3 beneficios funcionales, medidas, material, cuidados.
 
 ## 5. Entrega
 - Commit con modelo, exportaciones y renders.

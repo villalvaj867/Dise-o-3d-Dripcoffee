@@ -2,7 +2,7 @@
 
 Uso:
     python3 scripts/render_producto.py pieza.stl salida.png \
-        --color "#1C1C1C" --acabado mate --fondo "#EDE6DC" --muestras 128
+        --color "#111111" --acabado mate --fondo "#F2F2F0" --muestras 128
 
 Fondo continuo (ciclorama), luz principal suave + contraluz,
 cámara en tres cuartos. Pensado para fichas de producto y redes.
@@ -47,9 +47,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("entrada")
     ap.add_argument("salida")
-    ap.add_argument("--color", default="#1C1C1C")
+    ap.add_argument("--color", default="#111111")  # tinta Dripcoffee
     ap.add_argument("--acabado", choices=["mate", "satin", "brillo"], default="mate")
-    ap.add_argument("--fondo", default="#EDE6DC")
+    ap.add_argument("--fondo", default="#F2F2F0")  # gris cálido Dripcoffee
     ap.add_argument("--muestras", type=int, default=128)
     ap.add_argument("--ancho", type=int, default=1600)
     ap.add_argument("--alto", type=int, default=1600)
