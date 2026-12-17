@@ -1,0 +1,10 @@
+# Qué cambió
+Capa 0,12 → 0,08 mm (mínimo del perfil CC2 0.4)
+Pieles 9 sup. / 7 inf.: mismo grosor (0,72 / 0,68 mm)
+Relleno interior cada 2 capas (no se ve)
+Geometría, temperatura, anti-hilos: iguales
+# Qué vigilar
+Primera capa: lisa y pegada en PEI texturizado
+Hilos entre aletas (más capas = más cambios)
+Aletas: dóblalas con la mano, sin separación
+Rosca del pomo: debe entrar suave
