@@ -22,8 +22,9 @@ Para piezas nuevas sigue `.claude/skills/diseno-accesorio-cafe/SKILL.md`.
 
 ## Entrega obligatoria con cada modelo o perfil nuevo/modificado (pedido del usuario)
 1. **Imagen de revisión rápida** — `python3 herramientas/hoja_impresion.py nuevo.gcode <producto>/hoja_impresion_<cambio>.png --titulo "..." --ref anterior.gcode --notas notas.txt` (bandeja, corte de capas antes/después, datos, qué cambió y qué vigilar). Si cambia la geometría, añadir también un render (`scripts/render_producto.py`) o la lámina de aprobación. **Mirarla antes de enviarla** y enviarla al usuario.
-2. **Qué se modificó y qué vigilar** en esa impresión (en la hoja y en el mensaje).
-3. **Cómo imprimir**: actualizar `<producto>/IMPRIMIR.md` (archivos, datos, cambios, qué vigilar y los pasos generales).
+2. **Qué se modificó y qué vigilar** en esa impresión.
+3. **Cómo imprimir**: qué archivo usar, cómo enviarlo y los pasos generales.
+Los puntos 2 y 3 se dicen **directamente en el mensaje del chat**, no en un archivo .md (pedido del usuario).
 
 ## Reglas (aprendidas en impresión real)
 1. **Sin soportes**: voladizos ≤ 45°. Imprimir sobre la cara grande (v1 sobre 14,7 mm² falló).

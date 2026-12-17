@@ -46,6 +46,6 @@ Laminado: perfil probado de `docs/TRASPASO.md` §3 (PETG, 230 °C, PEI texturiza
 - Ficha comercial en la FICHA.md (tono de `BRAND.md`: experto y cercano, datos reales, nunca «barato»/«oferta», sin cifras inventadas): nombre, frase de valor (una línea), 3 beneficios funcionales, medidas, material, cuidados.
 
 ## 5. Entrega
-- **Siempre** (pedido del usuario): hoja de revisión (`herramientas/hoja_impresion.py`) + qué cambió y qué vigilar + `IMPRIMIR.md` actualizado. Ver CLAUDE.md, «Entrega obligatoria».
+- **Siempre** (pedido del usuario): hoja de revisión (`herramientas/hoja_impresion.py`) + qué cambió, qué vigilar y cómo imprimir, dicho directamente en el chat (no en un .md). Ver CLAUDE.md, «Entrega obligatoria».
 - Commit con modelo, exportaciones y renders.
 - Resumen al usuario: qué resuelve, medidas clave a validar con la pieza real, ajustes de impresión, renders adjuntos.
