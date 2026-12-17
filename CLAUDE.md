@@ -12,7 +12,7 @@ Para piezas nuevas sigue `.claude/skills/diseno-accesorio-cafe/SKILL.md`.
   - Limpieza: 0 cámaras cerradas; quedan 21 fondos de rendija junto al núcleo (r 17–19 mm, ~150 mm³ cada uno), abiertos y enjuagables con chorro, como dice el traspaso.
   - Fotos de producto: `./meseta-v3/render_fotos.sh` → `meseta-v3/render/` (vistas 3/4, frontal, cenital, despiece, versión blanca y ficha 4:5). `ensamble_render.py` monta las piezas en posición de uso (alto 50,8 mm); `ficha_meseta.py` compone la ficha con Montserrat (`marca/fuentes/`).
   - Proyecto 3MF generado: `meseta-v3/Dripcoffee-V60-Meseta-v3-CC2.3mf` (placas 1–3). Lámina de aprobación: `meseta-v3/meseta_v3_lamina_aprobacion.png`.
-- **Meseta v3 capa 0,08** (siguiente prueba, sin laminar): `meseta-v3/Dripcoffee-V60-Meseta-v3-CC2-capa008.3mf`, generado con `perfil_capa_fina.py` (en el equipo del usuario: `build_project.py --fina`). Solo cambia capa 0,12→0,08, pieles 9 sup / 7 inf (mismo grosor) y relleno combinado cada 2 capas; el resto, igual que la v3 probada. 0,08 es el mínimo del perfil CC2 0.4.
+- **Meseta v3 capa 0,08** (siguiente prueba, laminada, sin imprimir): `meseta-v3/gcode/Meseta-v3-PRUEBA-x1-CC2-CAPA008.gcode` — 434 capas, 6 h 14 min, 37,0 g, 0 soportes, misma posición en cama. Proyecto: `meseta-v3/Dripcoffee-V60-Meseta-v3-CC2-capa008.3mf`, generado con `perfil_capa_fina.py` (en el equipo del usuario: `build_project.py --fina`). Solo cambia capa 0,12→0,08, pieles 9 sup / 7 inf (mismo grosor) y relleno combinado cada 2 capas; el resto, igual que la v3 probada. 0,08 es el mínimo del perfil CC2 0.4.
 - **Meseta UFO** — variante para cono de 80°, modelada, sin G-code.
 
 ## Equipo
@@ -41,7 +41,16 @@ Para piezas nuevas sigue `.claude/skills/diseno-accesorio-cafe/SKILL.md`.
 - manifold3d / trimesh / shapely / scipy — modelado y verificación (cadena original de la Meseta).
 - build123d — CAD B-rep, alternativa para piezas nuevas.
 - bpy (Blender 5.3) — render de estudio en paleta de marca: `python3 scripts/render_producto.py pieza.stl salida.png --color "#111111" --fondo "#F2F2F0" --acabado mate`.
-- ElegooSlicer **no** está instalado en este entorno: el laminado se hace en el equipo del usuario.
+- **ElegooSlicer 1.5.3.5** (la misma versión que el usuario) se puede instalar aquí; validado: relamina la v3 a 0,12 con el mismo resultado (289 capas, 37,69 g, 5 h 04 min 42 s vs 44 s).
+  ```
+  mkdir -p /opt/elegooslicer && cd /opt/elegooslicer
+  curl -sSLo ElegooSlicer.AppImage https://github.com/ELEGOO-3D/ElegooSlicer/releases/download/v1.5.3.5/ElegooSlicer_Linux_V1.5.3.5.AppImage
+  chmod +x ElegooSlicer.AppImage && ./ElegooSlicer.AppImage --appimage-extract
+  apt-get install -y libwebkit2gtk-4.1-0 libsoup-3.0-0 libjavascriptcoregtk-4.1-0 libmspack0 libsecret-1-0 xvfb
+  # laminar la placa N (desde una carpeta vacía: deja .log y result.json)
+  xvfb-run -a /opt/elegooslicer/squashfs-root/AppRun --slice N --outputdir . --export-3mf laminado.3mf proyecto.3mf
+  ```
+- `herramientas/check_gcode.py a.gcode [b.gcode]` — capas, tiempo, gramos, altura, posición en cama (≥ 28 mm del frente), retracciones y viajes; sirve para comparar dos laminados.
 
 ## Archivos que faltan del repo anterior
 - `meseta-v3/meseta_v3.py` (modelo paramétrico) — **sin él no se puede cambiar la geometría**; solo hay mallas.
