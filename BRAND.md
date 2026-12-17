@@ -143,7 +143,7 @@ No hablamos de ofertas ni de magia: hablamos de qué hace cada equipo, con los d
 Evitar: cualquier color ajeno a esta paleta, degradados y colores saturados.
 
 ### Typefaces
-- **Montserrat**, voz principal de la marca: titulares y etiquetas. Fallback: `"Helvetica Neue", Arial, sans-serif`. Licencia: SIL Open Font License (Google Fonts). Sin verificar por la marca.
+- **Montserrat**, voz principal de la marca: titulares y etiquetas. Fallback: `"Helvetica Neue", Arial, sans-serif`. Licencia: SIL Open Font License 1.1. Verificado el 2026-12-17 en el repositorio oficial google/fonts (`ofl/montserrat/OFL.txt`); copia en `marca/fuentes/`.
 - **Gilroy**, fichas de café (pares etiqueta–valor). Fallback: `Montserrat, "Helvetica Neue", Arial, sans-serif`. Licencia: comercial; **sin verificar** que Dripcoffee la tenga.
 
 ### Photography & Illustration

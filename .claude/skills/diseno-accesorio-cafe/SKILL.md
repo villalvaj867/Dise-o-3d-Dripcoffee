@@ -39,6 +39,8 @@ Laminado: perfil probado de `docs/TRASPASO.md` §3 (PETG, 230 °C, PEI texturiza
 - Render de estudio: `python3 scripts/render_producto.py export/<slug>.stl render/<slug>_34.png --color "<hex>" --acabado mate|satin|brillo --fondo "#F2F2F0"`.
   - Vistas: 3/4 (`--angulo 35 --elevacion 28`), frontal (`--angulo 0 --elevacion 8`), cenital (`--elevacion 80`).
   - Final: `--muestras 256 --ancho 2000 --alto 2000`; borrador: `--muestras 32 --ancho 800 --alto 800`.
+- Brand: `--exposicion 1.5` deja el fondo cerca de `#F2F2F0`; `--distancia 2.4–2.6` para el producto en grande. Una pieza a 1600 px con 64 muestras tarda unos 5 min con 4 núcleos (mejor en segundo plano).
+- Ficha: render a sangre completa con el mismo formato que la ficha (p. ej. 1600×2000, `--distancia 3.6`) y texto encima. No pegar la foto como recuadro: el degradado de luz del render deja un borde visible. Modelo de ficha: `meseta-v3/ficha_meseta.py`.
 - **Mira cada render** antes de entregarlo (exposición, encuadre, que la pieza se lea bien). Repetir si no.
 - Paleta y estilo: **`BRAND.md`** manda. Pieza en tinta `#111111`, fondo gris cálido `#F2F2F0`; latón `#B39256` solo como línea fina, nunca relleno. Una sola idea por pieza; sin marcos, degradados ni colores fuera de paleta.
 - Ficha comercial en la FICHA.md (tono de `BRAND.md`: experto y cercano, datos reales, nunca «barato»/«oferta», sin cifras inventadas): nombre, frase de valor (una línea), 3 beneficios funcionales, medidas, material, cuidados.

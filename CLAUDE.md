@@ -10,6 +10,7 @@ Para piezas nuevas sigue `.claude/skills/diseno-accesorio-cafe/SKILL.md`.
   - G-code de prueba listo, sin imprimir aún: `meseta-v3/gcode/Meseta-v3-PRUEBA-x1-CC2.gcode` (5 h 05 min, 37,7 g, 230 °C, PEI texturizado — verificado en la cabecera; idéntico al de `...-laminado.3mf`).
   - Mallas en orientación de impresión: `meseta-v3/stl/meseta_v3_{cuerpo,pomo}.stl`, extraídas del 3MF laminado. Verificadas: estancas, 0 aristas no-manifold, 1 cuerpo, 0 mm² de voladizo > 45°, apoyo del cuerpo 1573 mm².
   - Limpieza: 0 cámaras cerradas; quedan 21 fondos de rendija junto al núcleo (r 17–19 mm, ~150 mm³ cada uno), abiertos y enjuagables con chorro, como dice el traspaso.
+  - Fotos de producto: `./meseta-v3/render_fotos.sh` → `meseta-v3/render/` (vistas 3/4, frontal, cenital, despiece, versión blanca y ficha 4:5). `ensamble_render.py` monta las piezas en posición de uso (alto 50,8 mm); `ficha_meseta.py` compone la ficha con Montserrat (`marca/fuentes/`).
   - Proyecto 3MF generado: `meseta-v3/Dripcoffee-V60-Meseta-v3-CC2.3mf` (placas 1–3). Lámina de aprobación: `meseta-v3/meseta_v3_lamina_aprobacion.png`.
 - **Meseta UFO** — variante para cono de 80°, modelada, sin G-code.
 

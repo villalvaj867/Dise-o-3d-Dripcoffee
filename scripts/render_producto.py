@@ -55,6 +55,8 @@ def main():
     ap.add_argument("--alto", type=int, default=1600)
     ap.add_argument("--angulo", type=float, default=35, help="azimut de cámara en grados")
     ap.add_argument("--elevacion", type=float, default=28, help="elevación de cámara en grados")
+    ap.add_argument("--distancia", type=float, default=3.2, help="distancia de cámara en tamaños de pieza (menor = más grande)")
+    ap.add_argument("--exposicion", type=float, default=0.0, help="pasos de exposición (+1 = doble de luz)")
     a = ap.parse_args()
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -135,7 +137,7 @@ def main():
     cam = bpy.data.objects.new("Cam", cam_d)
     bpy.context.collection.objects.link(cam)
     az, el = math.radians(a.angulo), math.radians(a.elevacion)
-    dist = tam * 3.2
+    dist = tam * a.distancia
     cam.location = centro + Vector((
         math.sin(az) * math.cos(el) * -dist,
         -math.cos(az) * math.cos(el) * dist,
@@ -153,6 +155,7 @@ def main():
     sc.render.resolution_x, sc.render.resolution_y = a.ancho, a.alto
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = "AgX - Medium High Contrast"
+    sc.view_settings.exposure = a.exposicion
     sc.render.filepath = a.salida
     bpy.ops.render.render(write_still=True)
     print("Render guardado en", a.salida)
