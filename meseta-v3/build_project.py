@@ -2,6 +2,7 @@
 
 Uso:  ../../.venv/bin/python build_project.py          # bandeja texturizada (PEI texturizado)
       ../../.venv/bin/python build_project.py --lisa   # bandeja lisa (Smooth PEI / High Temp Plate)
+      ../../.venv/bin/python build_project.py --fina   # capa 0,08 mm (perfil_capa_fina.py); combinable con --lisa
 Requiere: meseta_v3_cuerpo.stl y meseta_v3_pomo.stl (de meseta_v3.py).
 """
 import json
@@ -20,7 +21,8 @@ P3MF = ROOT / ".claude/skills/3d-printing/scripts/project_3mf.py"
 SRC = Path.home() / "Downloads/Dripcoffee-V60-Meseta-CC2.3mf"   # proyecto original: perfil CC2 del usuario
 SLICER = "/Applications/ElegooSlicer.app/Contents/MacOS/ElegooSlicer"
 LISA = "--lisa" in sys.argv
-SUF = "-LISA" if LISA else ""
+FINA = "--fina" in sys.argv
+SUF = ("-LISA" if LISA else "") + ("-CAPA008" if FINA else "")
 BED = "High Temp Plate" if LISA else "Textured PEI Plate"   # nombre interno del slicer
 OUT = HERE / f"Dripcoffee-V60-Meseta-v3-CC2{SUF}.3mf"
 GDIR = HERE / "gcode"
@@ -35,6 +37,10 @@ PROC = {"layer_height": "0.12", "sparse_infill_density": "15%", "sparse_infill_p
         "max_travel_detour_distance": "0", "wipe_on_loops": "1",
         "print_settings_id": "Dripcoffee Meseta v3 PETG 0.12 CC2",
         "curr_bed_type": BED}
+if FINA:
+    sys.path.insert(0, str(HERE))
+    from perfil_capa_fina import CAPA_FINA
+    PROC.update(CAPA_FINA)
 ARR = {"fan_min_speed": "40", "fan_max_speed": "70", "slow_down_layer_time": "8", "slow_down_min_speed": "20",
        "nozzle_temperature": "230", "nozzle_temperature_initial_layer": "245",
        "retraction_length": "1.0", "retraction_speed": "40", "deretraction_speed": "30",

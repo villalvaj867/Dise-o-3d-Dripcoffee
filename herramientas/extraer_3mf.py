@@ -16,7 +16,10 @@ for n in z.namelist():
     v = np.array(re.findall(r'<vertex x="([-\d.e]+)" y="([-\d.e]+)" z="([-\d.e]+)"', x), float)
     f = np.array(re.findall(r'<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"', x), int)
     m = trimesh.Trimesh(v, f, process=False)
-    nombre = re.sub(r"_\d+\.model$", "", Path(n).name).replace(".model", "")
+    nombre = Path(n).name.replace(".model", "")
+    # "meseta_v3_cuerpo_2" -> "meseta_v3_cuerpo"; "object_4" se conserva (el número es lo único que lo distingue)
+    if not re.fullmatch(r"object_\d+", nombre):
+        nombre = re.sub(r"_\d+$", "", nombre)
     m.export(out / f"{nombre}.stl")
     print(f"{nombre}.stl  {len(f)} triángulos  estanca={m.is_watertight}  vol={m.volume/1000:.1f} cm3  "
           f"bbox={np.round(m.extents, 1).tolist()} mm")

@@ -12,6 +12,7 @@ Para piezas nuevas sigue `.claude/skills/diseno-accesorio-cafe/SKILL.md`.
   - Limpieza: 0 cámaras cerradas; quedan 21 fondos de rendija junto al núcleo (r 17–19 mm, ~150 mm³ cada uno), abiertos y enjuagables con chorro, como dice el traspaso.
   - Fotos de producto: `./meseta-v3/render_fotos.sh` → `meseta-v3/render/` (vistas 3/4, frontal, cenital, despiece, versión blanca y ficha 4:5). `ensamble_render.py` monta las piezas en posición de uso (alto 50,8 mm); `ficha_meseta.py` compone la ficha con Montserrat (`marca/fuentes/`).
   - Proyecto 3MF generado: `meseta-v3/Dripcoffee-V60-Meseta-v3-CC2.3mf` (placas 1–3). Lámina de aprobación: `meseta-v3/meseta_v3_lamina_aprobacion.png`.
+- **Meseta v3 capa 0,08** (siguiente prueba, sin laminar): `meseta-v3/Dripcoffee-V60-Meseta-v3-CC2-capa008.3mf`, generado con `perfil_capa_fina.py` (en el equipo del usuario: `build_project.py --fina`). Solo cambia capa 0,12→0,08, pieles 9 sup / 7 inf (mismo grosor) y relleno combinado cada 2 capas; el resto, igual que la v3 probada. 0,08 es el mínimo del perfil CC2 0.4.
 - **Meseta UFO** — variante para cono de 80°, modelada, sin G-code.
 
 ## Equipo
