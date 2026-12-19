@@ -13,6 +13,10 @@ Para piezas nuevas sigue `.claude/skills/diseno-accesorio-cafe/SKILL.md`.
   - Fotos de producto: `./meseta-v3/render_fotos.sh` → `meseta-v3/render/` (vistas 3/4, frontal, cenital, despiece, versión blanca y ficha 4:5). `ensamble_render.py` monta las piezas en posición de uso (alto 50,8 mm); `ficha_meseta.py` compone la ficha con Montserrat (`marca/fuentes/`).
   - Proyecto 3MF generado: `meseta-v3/Dripcoffee-V60-Meseta-v3-CC2.3mf` (placas 1–3). Lámina de aprobación: `meseta-v3/meseta_v3_lamina_aprobacion.png`.
 - **Meseta v3 capa 0,08** (siguiente prueba, laminada, sin imprimir): `meseta-v3/gcode/Meseta-v3-PRUEBA-x1-CC2-CAPA008.gcode` — 434 capas, 6 h 14 min, 37,0 g, 0 soportes, misma posición en cama. Proyecto: `meseta-v3/Dripcoffee-V60-Meseta-v3-CC2-capa008.3mf`, generado con `perfil_capa_fina.py` (en el equipo del usuario: `build_project.py --fina`). Solo cambia capa 0,12→0,08, pieles 9 sup / 7 inf (mismo grosor) y relleno combinado cada 2 capas; el resto, igual que la v3 probada. 0,08 es el mínimo del perfil CC2 0.4.
+- **Meseta v3.1 — puntas de aleta redondas** (siguiente prueba, laminada, sin imprimir): la v3 a 0,08 salió muy bien, salvo gotas con pelillos en la esquina punta/chaflán de cada aleta (2 esquinas de 90° sobre un voladizo de 45° en las primeras capas). Cambio solo de geometría: la nariz de las 21 aletas es un semicírculo r 1 mm (el radio baja a 0 entre z 30 y 33,6 para no tocar el anillo); perfil 0,08 idéntico.
+  - `meseta-v3/redondear_aletas.py` (aplica el cambio a las mallas del proyecto) → `meseta-v3/Dripcoffee-V60-Meseta-v3.1-CC2-capa008.3mf`, `meseta-v3/stl/meseta_v3_1_cuerpo.stl` (estanca, 1 cuerpo, 0 mm² > 45°, apoyo 1564 mm², 0 cámaras cerradas).
+  - G-code: `meseta-v3/gcode/Meseta-v3.1-PRUEBA-x1-CC2-CAPA008.gcode` — 434 capas, 6 h 12 min, 36,7 g. Revisión: `hoja_impresion_v3_1_puntas.png` y `detalle_punta_v3_1.png` (`detalle_punta.py`).
+  - Viajes al pomo cruzan siempre la misma aleta (la que mira al pomo): si ahí quedan pelillos, la causa es esa, no la punta.
 - **Meseta UFO** — variante para cono de 80°, modelada, sin G-code.
 
 ## Equipo

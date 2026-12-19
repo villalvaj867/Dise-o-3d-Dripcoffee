@@ -1,0 +1,11 @@
+# Qué cambió
+Punta de las 21 aletas: redonda en planta (r 1 mm)
+Antes: 2 esquinas de 90° sobre el chaflán de 45°
+Ahora: arco continuo, sin esquinas donde salían gotas
+Quita 0,28 cm³ en total; el contacto con el filtro, igual
+Perfil 0,08 idéntico (0 ajustes distintos)
+# Qué vigilar
+Esquina punta/chaflán: sin gota ni pelillos
+Quiebres del chaflán (z 1,5 y 4,5): limpios
+Aleta que mira al pomo: hilos de viajes (única)
+Primera capa: punta redonda bien pegada
