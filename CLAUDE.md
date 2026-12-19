@@ -20,7 +20,7 @@ Para piezas nuevas sigue `.claude/skills/diseno-accesorio-cafe/SKILL.md`.
 - **Órbita** (`orbita/`) — fidget planetario de bolsillo, bicolor, sin imprimir aún. Ø64 × 17 mm.
   - Negro: anillo (corona interior 40 d., canto acanalado) + sol (tapa Ø42, piñón 16 d., eje Ø12, rosca Ø10). Blanco: 4 planetas (12 d., 3 ventanas) + botón roscado. Evolvente m 1,35, 25°, juego 0,12 por diente (engrane comprobado sin interferencia: holgura 0,11 mm). Se pellizcan tapa y botón y gira el anillo.
   - Modelo paramétrico `orbita/orbita.py` → `orbita/stl/` (piezas en orientación de impresión + ensamble/despiece por color). `orbita/construir.sh` regenera STL, proyectos y G-code; `orbita/render_fotos.sh` las fotos (`render_producto.py --extra pieza.stl:#FFFFFF` para bicolor).
-  - Perfil: el de la Meseta v3 (0,12) con capa 0,20 y pieles 4 sup./3 inf. (mismo grosor) → negro 2 h 17 min, 18,3 g; blanco 1 h 07 min, 7,2 g. `herramientas/proyecto_3mf.py` crea el 3MF desde un STL heredando el perfil probado.
+  - Perfil **rápido** (en `construir.sh`): el probado de la Meseta v3 sin tocar temperaturas, anti-hilos, ventilador ni caudal (6 mm³/s); cambia capa 0,20 (pieles 4/3), interior a velocidad/aceleración de fábrica CC2, pared exterior y caras superiores 80 mm/s a 2000 mm/s², 2 paredes, planchado solo en la cara más alta, 1.ª capa 30/50 mm/s → negro 1 h 05 min, 16,4 g; blanco 36 min, 6,5 g (antes 2 h 17 + 1 h 07). Capa 0,24 solo ahorraba 10 min más y deja escalón visible: descartada. `herramientas/proyecto_3mf.py` crea el 3MF desde un STL heredando el perfil probado.
 - **Meseta UFO** — variante para cono de 80°, modelada, sin G-code.
 
 ## Equipo

@@ -1,0 +1,11 @@
+# Qué cambió (perfil rápido)
+Interior a velocidad/aceleración de fábrica CC2
+Pared exterior 40→80 (~71 real), acel. 350→2000
+2 paredes (dientes igual de macizos), planchado
+solo en la cara más alta; 1.ª capa 30/50 mm/s
+Igual: 230/245 °C, anti-hilos, ventilador, caudal
+# Qué vigilar
+Caras de dientes: lisas, sin vibración (ringing)
+Primera capa bien pegada (ahora más rápida)
+Hilos entre dientes y planetas: como antes
+Engrane suave y rosca: entran sin forzar
