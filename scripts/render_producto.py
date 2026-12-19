@@ -3,6 +3,8 @@
 Uso:
     python3 scripts/render_producto.py pieza.stl salida.png \
         --color "#111111" --acabado mate --fondo "#F2F2F0" --muestras 128
+    Piezas de otro color en el mismo sistema de coordenadas (ensambles bicolor):
+        --extra blanco.stl:#FFFFFF  (se puede repetir)
 
 Fondo continuo (ciclorama), luz principal suave + contraluz,
 cámara en tres cuartos. Pensado para fichas de producto y redes.
@@ -57,6 +59,7 @@ def main():
     ap.add_argument("--elevacion", type=float, default=28, help="elevación de cámara en grados")
     ap.add_argument("--distancia", type=float, default=3.2, help="distancia de cámara en tamaños de pieza (menor = más grande)")
     ap.add_argument("--exposicion", type=float, default=0.0, help="pasos de exposición (+1 = doble de luz)")
+    ap.add_argument("--extra", action="append", default=[], help="otra.stl:#RRGGBB, en las mismas coordenadas")
     a = ap.parse_args()
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -73,6 +76,14 @@ def main():
         raise SystemExit(f"Formato no soportado: {ext} (usa STL, OBJ o GLB)")
 
     piezas = [o for o in sc.objects if o.type == "MESH"]
+    color_de = {o.name: a.color for o in piezas}
+    for e in a.extra:
+        ruta, col = e.rsplit(":", 1)
+        antes = set(sc.objects)
+        bpy.ops.wm.stl_import(filepath=ruta)
+        for o in set(sc.objects) - antes:
+            color_de[o.name] = col
+            piezas.append(o)
     # STL viene en mm: escalar a metros para que la luz sea coherente
     for o in piezas:
         o.scale = (0.001, 0.001, 0.001)
@@ -88,10 +99,13 @@ def main():
     centro = Vector((0, 0, (mx.z - mn.z) / 2))
 
     rug = {"mate": 0.62, "satin": 0.38, "brillo": 0.15}[a.acabado]
-    mat = material("Pieza", a.color, rug)
+    mats = {}
     for o in piezas:
+        col = color_de[o.name]
+        if col not in mats:
+            mats[col] = material(f"Pieza {col}", col, rug)
         o.data.materials.clear()
-        o.data.materials.append(mat)
+        o.data.materials.append(mats[col])
         for poly in o.data.polygons:
             poly.use_smooth = False
         mod = o.modifiers.new("Bevel", "BEVEL")  # suaviza aristas vivas en el render

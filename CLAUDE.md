@@ -17,6 +17,10 @@ Para piezas nuevas sigue `.claude/skills/diseno-accesorio-cafe/SKILL.md`.
   - `meseta-v3/redondear_aletas.py` (aplica el cambio a las mallas del proyecto) → `meseta-v3/Dripcoffee-V60-Meseta-v3.1-CC2-capa008.3mf`, `meseta-v3/stl/meseta_v3_1_cuerpo.stl` (estanca, 1 cuerpo, 0 mm² > 45°, apoyo 1564 mm², 0 cámaras cerradas).
   - G-code: `meseta-v3/gcode/Meseta-v3.1-PRUEBA-x1-CC2-CAPA008.gcode` — 434 capas, 6 h 12 min, 36,7 g. Revisión: `hoja_impresion_v3_1_puntas.png` y `detalle_punta_v3_1.png` (`detalle_punta.py`).
   - Viajes al pomo cruzan siempre la misma aleta (la que mira al pomo): si ahí quedan pelillos, la causa es esa, no la punta.
+- **Órbita** (`orbita/`) — fidget planetario de bolsillo, bicolor, sin imprimir aún. Ø64 × 17 mm.
+  - Negro: anillo (corona interior 40 d., canto acanalado) + sol (tapa Ø42, piñón 16 d., eje Ø12, rosca Ø10). Blanco: 4 planetas (12 d., 3 ventanas) + botón roscado. Evolvente m 1,35, 25°, juego 0,12 por diente (engrane comprobado sin interferencia: holgura 0,11 mm). Se pellizcan tapa y botón y gira el anillo.
+  - Modelo paramétrico `orbita/orbita.py` → `orbita/stl/` (piezas en orientación de impresión + ensamble/despiece por color). `orbita/construir.sh` regenera STL, proyectos y G-code; `orbita/render_fotos.sh` las fotos (`render_producto.py --extra pieza.stl:#FFFFFF` para bicolor).
+  - Perfil: el de la Meseta v3 (0,12) con capa 0,20 y pieles 4 sup./3 inf. (mismo grosor) → negro 2 h 17 min, 18,3 g; blanco 1 h 07 min, 7,2 g. `herramientas/proyecto_3mf.py` crea el 3MF desde un STL heredando el perfil probado.
 - **Meseta UFO** — variante para cono de 80°, modelada, sin G-code.
 
 ## Equipo
@@ -45,6 +49,7 @@ Los puntos 2 y 3 se dicen **directamente en el mensaje del chat**, no en un arch
 - `herramientas/check_pieza.py pieza.stl` — estanqueidad, no-manifold, cuerpos, voladizo > 45°, apoyo, peso.
 - `herramientas/check_limpieza.py pieza.stl 2` — recovecos donde no entra un cepillo de Ø4 y cámaras cerradas.
 - `herramientas/extraer_3mf.py proyecto.3mf carpeta [filtro]` — saca las mallas de un 3MF a STL sin tocar vértices.
+- `herramientas/proyecto_3mf.py ref.3mf salida.3mf --placa ... pieza.stl@x,y ...` — proyecto ElegooSlicer de una placa con el perfil de un 3MF probado (`--ajuste clave=valor` para cambios mínimos).
 
 ## Herramientas (entorno cloud)
 `pip install -r requirements.txt` · `apt-get install -y openscad xvfb`

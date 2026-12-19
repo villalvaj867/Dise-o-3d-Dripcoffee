@@ -1,0 +1,8 @@
+# Qué es
+Placa blanca: 4 planetas (12 d.) + botón roscado
+Perfil Meseta v3 probado; solo capa 0,20 (pieles =)
+# Qué vigilar
+Primera capa de los planetas: sin labio (pata)
+Hilos entre planetas: quitar antes de montar
+Rosca del botón: entra suave en el eje del sol
+Ventanas de los planetas: abiertas y limpias
