@@ -1,0 +1,10 @@
+# Qué cambió
+Placa de producción: 4 cuerpos V60 v3.2 + 4 pomos
+Misma pieza y mismo perfil 0,08 que la plantilla perfecta
+Ajustes idénticos (0 cambios); solo cambia la bandeja
+Todas las piezas a ≥ 43 mm del frente (purga libre)
+# Qué vigilar
+Primera capa de las 8 piezas: si una se suelta, para
+Puntas de aleta a z 1-2 mm: sin gota ni pelillos
+Hilos en las aletas que miran a otra pieza
+Carrete: hacen falta 145 g, revisa que alcance
