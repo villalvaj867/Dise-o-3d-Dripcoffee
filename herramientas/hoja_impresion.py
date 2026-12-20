@@ -17,6 +17,7 @@ import re
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.collections import LineCollection
 from matplotlib.patches import Rectangle
 import numpy as np
 from scipy import ndimage
@@ -66,6 +67,13 @@ def pieza_principal(segs):
     return (xs.min() + xs.max() + 1) / 2, (ys.min() + ys.max() + 1) / 2, (xs.max() - xs.min() + 1) / 2 + 2
 
 
+def lado_derecho(pts, xc):
+    """El corte se dibuja a la derecha del centro; si la pieza (no redonda) tiene la pared a la izquierda, se refleja."""
+    if sum(p[0] > xc for p in pts) < sum(p[0] < xc for p in pts):
+        return [(2 * xc - x, z, h) for x, z, h in pts]
+    return pts
+
+
 def corte(segs, alto, xc, yc, radio):
     """Cruces de la pared exterior con el plano y = yc, solo dentro de la pieza principal -> [(x, z, h)]."""
     out = []
@@ -99,11 +107,11 @@ def main():
 
     segs, alto, hdr = leer(a.gcode)
     xc, yc, rad = pieza_principal(segs)
-    pts = corte(segs, alto, xc, yc, rad)
+    pts = lado_derecho(corte(segs, alto, xc, yc, rad), xc)
     if a.ref:
         rsegs, ralto, rhdr = leer(a.ref)
         rxc, ryc, rrad = pieza_principal(rsegs)
-        rpts = corte(rsegs, ralto, rxc, ryc, rrad)
+        rpts = lado_derecho(corte(rsegs, ralto, rxc, ryc, rrad), rxc)
 
     plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": TINTA})
     fig = plt.figure(figsize=(16, 9.6), dpi=120, facecolor=GRIS)
@@ -118,10 +126,11 @@ def main():
     ax.text(4, 14, "zona < 28 mm del frente (purga)", fontsize=8, color=ROJO, va="center")
     ax.plot([82, 127], [-1.2, -1.2], color=ROJO, lw=3, solid_capstyle="butt")
     ax.text(129, -1.2, "purga", fontsize=8, color=ROJO, va="center")
-    huella = np.array([(s[2], s[3]) for s in segs[::3] if s[6] >= 2])
-    ax.scatter(huella[:, 0], huella[:, 1], s=0.2, color="#9A9A96", lw=0)
-    c1 = np.array([(s[2], s[3]) for s in segs if s[6] == 1])
-    ax.scatter(c1[:, 0], c1[:, 1], s=0.4, color=TINTA, lw=0)
+    # trazos completos (no solo extremos: las piezas prismáticas tienen tramos rectos largos)
+    resto = [((s[0], s[1]), (s[2], s[3])) for s in segs[::3] if s[6] >= 2]
+    ax.add_collection(LineCollection(resto, colors="#9A9A96", linewidths=0.3))
+    c1 = [((s[0], s[1]), (s[2], s[3])) for s in segs if s[6] == 1]
+    ax.add_collection(LineCollection(c1, colors=TINTA, linewidths=0.5))
     ax.set_xlim(-6, 262); ax.set_ylim(-8, 262); ax.set_aspect("equal"); ax.axis("off")
     ax.set_title("Bandeja · negro = primera capa, gris = resto", fontsize=10, color=PIEDRA, loc="left")
 
