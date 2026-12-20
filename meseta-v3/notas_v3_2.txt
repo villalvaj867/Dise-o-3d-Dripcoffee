@@ -1,0 +1,11 @@
+# Qué cambió
+Punta de las 21 aletas: sin chaflán de 45° (z 0-1,5)
+v3 y v3.1: gota con pelillos justo arriba del chaflán
+Ahora la nariz es recta desde la cama: 0 capas en voladizo
+Añade 0,05 cm³; apoyo en cama 1564 → 1627 mm²
+Perfil 0,08 idéntico (0 ajustes distintos); nariz redonda igual
+# Qué vigilar
+Punta a z 1-2 mm: sin gota ni pelillos
+Arista de la punta en la cara de cama: sin pata de elefante
+Primera capa: las 21 puntas bien pegadas
+Aleta que mira al pomo: hilos de viajes (única)

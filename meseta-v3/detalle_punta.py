@@ -1,6 +1,7 @@
 """Lámina de detalle: punta de aleta antes / después (malla 3D y trayectoria real del G-code).
 
 Uso: python3 meseta-v3/detalle_punta.py antes.stl despues.stl antes.gcode despues.gcode salida.png
+     [--antes "v3"] [--despues "v3.1"] [--sub "texto bajo el título"]
 """
 import re, sys
 import numpy as np, trimesh, matplotlib
@@ -68,11 +69,14 @@ def planta(ax, gcode, titulo):
 
 
 a_stl, d_stl, a_g, d_g, out = sys.argv[1:6]
+opc = dict(zip(sys.argv[6::2], sys.argv[7::2]))
+N_A, N_D = opc.get("--antes", "v3"), opc.get("--despues", "v3.1")
+SUB = opc.get("--sub", f"Meseta {N_A} → {N_D} · vista desde la cara de cama, donde salían las gotas")
 fig = plt.figure(figsize=(12, 10), facecolor=GRIS)
 fig.text(0.05, 0.94, "Punta de aleta · antes y después", fontsize=24, fontweight="heavy", color=TINTA)
 fig.add_artist(plt.Line2D([0.05, 0.13], [0.925, 0.925], color=LATON, lw=2))
-fig.text(0.05, 0.895, "Meseta v3 → v3.1 · vista desde la cara de cama, donde salían las gotas", fontsize=11, color=PIEDRA)
-for i, (stl, g, t) in enumerate([(a_stl, a_g, "ANTES · v3"), (d_stl, d_g, "DESPUÉS · v3.1")]):
+fig.text(0.05, 0.895, SUB, fontsize=11, color=PIEDRA)
+for i, (stl, g, t) in enumerate([(a_stl, a_g, f"ANTES · {N_A}"), (d_stl, d_g, f"DESPUÉS · {N_D}")]):
     ax = fig.add_axes([0.03 + 0.48 * i, 0.38, 0.46, 0.48], projection="3d"); ax.set_facecolor(GRIS)
     malla(ax, stl, t)
     ax2 = fig.add_axes([0.06 + 0.48 * i, 0.07, 0.40, 0.27])
