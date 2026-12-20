@@ -1,0 +1,37 @@
+{
+  "nota": "Registro rehecho en este repo el 2026-12-20. Las 3 entradas del repo anterior (v1-v3 a 0,12) no llegaron. Fechas desconocidas = null.",
+  "impresiones": [
+    {
+      "fecha": null,
+      "pieza": "Meseta v3 (V60) cuerpo + pomo",
+      "gcode": "meseta-v3/gcode/Meseta-v3-PRUEBA-x1-CC2-CAPA008.gcode",
+      "material": "PETG Bambu Lab Basic negro",
+      "resultado": "bien",
+      "notas": "Calidad muy buena. Gotas con pelillos en la esquina punta/chaflán de las aletas."
+    },
+    {
+      "fecha": "2026-12-19",
+      "pieza": "Meseta v3.1 (V60) cuerpo + pomo",
+      "gcode": "meseta-v3/gcode/Meseta-v3.1-PRUEBA-x1-CC2-CAPA008.gcode",
+      "material": "PETG Bambu Lab Basic negro",
+      "resultado": "fallo",
+      "notas": "La base del cuerpo se despegó a pocos mm; el resto salió como espagueti. G-code igual al de la v3 0,08: causa física (adherencia o choque)."
+    },
+    {
+      "fecha": "2026-12-20",
+      "pieza": "Meseta v3.1 (V60) cuerpo + pomo, repetición",
+      "gcode": "meseta-v3/gcode/Meseta-v3.1-PRUEBA-x1-CC2-CAPA008.gcode",
+      "material": "PETG Bambu Lab Basic negro",
+      "resultado": "bien",
+      "notas": "Placa lavada con jabón. Mejor que la v3, pero sigue la gota con pelillos justo arriba del chaflán de la punta (z 1-2 mm)."
+    },
+    {
+      "fecha": "2026-12-20",
+      "pieza": "Plantilla V60 + UFO v3.2 (2 cuerpos + 2 pomos)",
+      "gcode": "plantillas/gcode/Meseta-V60-y-UFO-v3.2-x1-CC2-CAPA008.gcode",
+      "material": "PETG Bambu Lab Basic negro",
+      "resultado": "perfecto",
+      "notas": "Punta sin chaflán: sin gotas ni pelillos. Pendiente: probar la UFO en un gotero UFO real."
+    }
+  ]
+}
