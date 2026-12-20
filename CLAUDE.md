@@ -26,7 +26,8 @@ Para piezas nuevas sigue `.claude/skills/diseno-accesorio-cafe/SKILL.md`.
   - Negro: anillo (corona interior 40 d., canto acanalado) + sol (tapa Ø42, piñón 16 d., eje Ø12, rosca Ø10). Blanco: 4 planetas (12 d., 3 ventanas) + botón roscado. Evolvente m 1,35, 25°, juego 0,12 por diente (engrane comprobado sin interferencia: holgura 0,11 mm). Se pellizcan tapa y botón y gira el anillo.
   - Modelo paramétrico `orbita/orbita.py` → `orbita/stl/` (piezas en orientación de impresión + ensamble/despiece por color). `orbita/construir.sh` regenera STL, proyectos y G-code; `orbita/render_fotos.sh` las fotos (`render_producto.py --extra pieza.stl:#FFFFFF` para bicolor).
   - Perfil **rápido** (en `construir.sh`): el probado de la Meseta v3 sin tocar temperaturas, anti-hilos, ventilador ni caudal (6 mm³/s); cambia capa 0,20 (pieles 4/3), interior a velocidad/aceleración de fábrica CC2, pared exterior y caras superiores 80 mm/s a 2000 mm/s², 2 paredes, planchado solo en la cara más alta, 1.ª capa 30/50 mm/s → negro 1 h 05 min, 16,4 g; blanco 36 min, 6,5 g (antes 2 h 17 + 1 h 07). Capa 0,24 solo ahorraba 10 min más y deja escalón visible: descartada. `herramientas/proyecto_3mf.py` crea el 3MF desde un STL heredando el perfil probado.
-- **Meseta UFO** — variante para cono de 80°, modelada, sin G-code.
+- **Meseta UFO v3.2** (`meseta-ufo/`, laminada en la plantilla, sin imprimir) — para el gotero UFO (cono 80°). `meseta-ufo/meseta_ufo.py` la construye desde la malla de la V60 v3.2 (el generador original no está): núcleo r 16,8 y rosca copiados tal cual (mismo pomo, rosca comprobada idéntica), 21 aletas de 2 mm con nariz redonda r 1 y recta desde la cama, tramo vertical z 0–4,5 y borde a 40° (banda Ø72 → Ø36, medidas de §8 del traspaso, sin medir en un UFO real), fondo de rendija a 40° que se cierra 1,5 mm antes del final, chaflán 0,8. Cuerpo Ø72 × 26,75 mm, 35,8 cm³; `stl/meseta_ufo_v3_2_cuerpo.stl` estanca, 1 cuerpo, 0 mm² > 45°, apoyo 1564 mm², 0 cámaras cerradas. Render: `render/` y `lamina_v60_ufo_v3_2.png` (`ensamble_render.py cuerpo.stl prefijo` monta cualquier cuerpo con el pomo).
+- **Plantilla V60 + UFO v3.2** (`plantillas/`): una placa con cuerpo V60 v3.2 @80,150, cuerpo UFO @163,150 y 2 pomos @225,132 / 225,168, perfil 0,08 de la V60 v3.2 sin cambios (solo color de vista). G-code `plantillas/gcode/Meseta-V60-y-UFO-v3.2-x1-CC2-CAPA008.gcode`: 434 capas, 10 h 51 min, 63,6 g. Proyecto `plantillas/Dripcoffee-Meseta-V60-y-UFO-v3.2-CC2-capa008.3mf`; revisión `hoja_impresion_v60_ufo_v3_2.png`.
 
 ## Equipo
 - ELEGOO Centauri Carbon 2, boquilla 0,4, cama **PEI texturizada 65 °C**, volumen 256 × 256 × 256 mm.
@@ -74,7 +75,7 @@ Los puntos 2 y 3 se dicen **directamente en el mensaje del chat**, no en un arch
 
 ## Archivos que faltan del repo anterior
 - `meseta-v3/meseta_v3.py` (modelo paramétrico) — **sin él no se puede cambiar la geometría**; solo hay mallas.
-- `render_preview.py`, `meseta-ufo/meseta_ufo.py`, `print-log.json` + `printlog.py`, isotipo SVG, `meseta-v2/`.
+- `render_preview.py`, el `meseta_ufo.py` original (hay uno nuevo que parte de la malla v3.2), `print-log.json` + `printlog.py`, isotipo SVG, `meseta-v2/`.
 - Skill `3d-printing` (`scripts/project_3mf.py`), que usa `build_project.py`.
 - El 3MF base original (`Dripcoffee-V60-Meseta-CC2.3mf`, el `SRC` de `build_project.py`). El 3MF de `meseta-v3/` es la **salida** de ese script, no la base: ya trae las placas 2 y 3.
 - `build_project.py` además apunta a rutas de macOS (`/Applications/ElegooSlicer.app`, `~/Downloads`): se ejecuta en el equipo del usuario.
