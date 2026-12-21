@@ -41,17 +41,17 @@ def fondo_de(nombre):
     return "#%02X%02X%02X" % r.getpixel((int(w * .5), int(h * .1)))
 
 
-def mosaico(fig, items, y0, alto, cols, fondo, dx=0.0):
+def mosaico(fig, items, y0, alto, cols, fondo, dx=0.0, esc=1.0):
     ancho = 0.93 / cols
     for n, (k, nom, img, lineas) in enumerate(items):
         fila, col = divmod(n, cols)
-        x0 = 0.035 + dx + col * ancho; yb = y0 - fila * (alto + 0.085)
+        x0 = 0.035 + dx + col * ancho; yb = y0 - fila * (alto + 0.085 * esc)
         ax = fig.add_axes([x0, yb, ancho - 0.015, alto]); ax.axis("off")
         im = Image.open(H / "render" / img).convert("RGB"); w, h = im.size
         ax.imshow(fundir(im.crop((int(w * .08), int(h * .08), int(w * .92), int(h * .92))), fondo))
-        fig.text(x0 + 0.004, yb - 0.022, f"{k}  {nom}", fontsize=16, color=TINTA, weight="bold")
+        fig.text(x0 + 0.004, yb - 0.022 * esc, f"{k}  {nom}", fontsize=16, color=TINTA, weight="bold")
         for j, t in enumerate(lineas):
-            fig.text(x0 + 0.004, yb - 0.043 - j * 0.019, t, fontsize=11, color=TINTA if j == 0 else PIEDRA)
+            fig.text(x0 + 0.004, yb - (0.043 + j * 0.019) * esc, t, fontsize=11, color=TINTA if j == 0 else PIEDRA)
 
 
 def cabecera(fig, titulo, sub):
@@ -67,10 +67,10 @@ AVISO = ("Propuestas. Anclaje reconstruido de la guía v0.4 (falta H.verify con 
 F = fondo_de("pared2_cafe.png")
 fig = plt.figure(figsize=(18, 20), dpi=170, facecolor=F)
 cabecera(fig, "Café en la pared · ronda 2", AVISO)
-ax = fig.add_axes([0.035, 0.60, 0.93, 0.31]); ax.axis("off")
+ax = fig.add_axes([0.035, 0.635, 0.93, 0.275]); ax.axis("off")
 im = Image.open(H / "render/pared2_cafe.png").convert("RGB"); w, h = im.size
 ax.imshow(fundir(im.crop((0, int(h * .06), w, int(h * .94))), F, .02))
-mosaico(fig, SOPORTES, 0.335, 0.235, 3, F)
+mosaico(fig, SOPORTES, 0.385, 0.205, 3, F)
 fig.savefig(H / "propuestas_hexaorden_ronda2.png", facecolor=F)
 
 # lámina 2: ganchos
@@ -80,6 +80,6 @@ fig.text(0.035, 0.92, "Ganchos HexaOrden", fontsize=26, color=TINTA, weight="bol
 fig.text(0.035, 0.87, "Varilla redonda Ø9 que sale a 45° y toca la cama: imprimen de pie sin soportes extra. "
          "Sin carga probada.", fontsize=12.5, color=PIEDRA)
 fig.add_artist(plt.Line2D([0.035, 0.965], [0.845, 0.845], color=LATON, lw=1.2))
-mosaico(fig, GANCHOS, 0.20, 0.61, 3, F)
+mosaico(fig, GANCHOS, 0.25, 0.57, 3, F, esc=20 / 8.6)
 fig.savefig(H / "propuestas_hexaorden_ganchos.png", facecolor=F)
 print("ok")

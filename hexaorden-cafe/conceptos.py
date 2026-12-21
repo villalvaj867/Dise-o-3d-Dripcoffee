@@ -242,9 +242,9 @@ def main():
         sx, sy = lugar(i0, j0, k not in ("D_tubos", "A_filtros"))
         pan = panel(7, 7).translate([-sx, -sy, 0])
         exportar(k, {"panel": pan, "pieza": p, "atrezo": prop})
-    # pared completa: dos paneles 10 × 9 unidos (20 × 9), los cuatro accesorios colgados
-    pan = panel(20, 9)
-    pos = {"A_filtros": lugar(5, 7, False), "B_gotero": lugar(5, 1), "C_mesetas": lugar(15, 6), "D_tubos": lugar(15, 1, False)}
+    # pared completa: panel 22 × 10, los cuatro accesorios colgados
+    pan = panel(22, 10)
+    pos = {"A_filtros": lugar(5, 5, False), "B_gotero": lugar(5, 1), "C_mesetas": lugar(16, 6), "D_tubos": lugar(16, 1, False)}
     piezas, props = [], []
     for k, (p, prop) in hechos.items():
         x, y = pos[k]
