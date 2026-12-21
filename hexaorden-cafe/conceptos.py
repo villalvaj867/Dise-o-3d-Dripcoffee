@@ -6,12 +6,13 @@ H.back_plate() del CAD original tal cual y pasar H.verify().
 
 Ejes de la guía: x derecha, y arriba, z sale de la pared; frente del panel en z = 0,
 placa de z −4 a 0; espalda del accesorio de z 0 a 5; cuerpo delante (z > 5).
-Todas las piezas se imprimirían de pie (y de uso = altura de impresión), sin cornisas > 45°.
+Todas se imprimirían de pie (y de uso = altura de impresión): el punto más bajo de cada pieza es
+y = −24.7 (la uña inferior nace en la cama) y todo lo demás crece desde ahí sin islas ni cornisas > 45°.
 
   A  Abanico de filtros — bolsillo con la silueta del filtro V60 02 (2 anclajes)
   B  Aro de gotero      — aro cónico de 60° en C (el asa sale por delante) para guardar y escurrir el V60
   C  Muelle de Mesetas  — dos cunas que copian el perfil real de las aletas (V60 30°, UFO 40°), abiertas abajo
-  D  Tubos de dosis     — 5 tubos de pie en un bloque con la cara inferior a 45°
+  D  Tubos de dosis     — 5 tubos de pie en un bloque apoyado en la cama
 
 Uso: python3 hexaorden-cafe/conceptos.py
 """
@@ -32,6 +33,7 @@ HEX_AF, PLACA = 19.0, 4.0
 R_HUECO = HEX_AF / np.sqrt(3)                  # 10.97
 R_CELDA = PITCH / np.sqrt(3)                   # 14.43
 ACC_BACK = 5.0
+Y0 = -24.7                                     # punta de la uña inferior = punto más bajo = cama
 
 
 def poli(pts):
@@ -123,13 +125,13 @@ def gotero_v60():
 
 # --- Conceptos (coordenadas locales: anclajes en (±21.65, 0)) ----------------------------
 def a_filtros():
-    apice = -72.0
+    apice = Y0 + 8.0                  # el contorno (offset 8) toca la cama en y = Y0
     S = sector().translate([0, apice])
     lab = apice + 46
     esp = (S.offset(8)).extrude(ACC_BACK)
     bandas = ((S.offset(8) - S.offset(0.8)) ^ bajo(lab)).extrude(PILA + 2).translate([0, 0, ACC_BACK])
     labio = (S.offset(8) ^ bajo(lab)).extrude(3).translate([0, 0, ACC_BACK + PILA + 2])
-    pieza = con_anclajes(esp + bandas + labio)
+    pieza = con_anclajes(esp + bandas + labio, xs=(0,))   # 1 anclaje central (cabe en la punta)
     filtros = S.extrude(PILA).translate([0, 0, ACC_BACK + 0.6])
     return pieza, filtros
 
@@ -144,12 +146,12 @@ def b_gotero():
     r_cono = lambda h: R_GOT0 + (h - 5) * t      # exterior del gotero
     h0, h1 = 30.0, 44.0                           # banda de apoyo sobre el cono (bajo el borde)
     zc = ACC_BACK + r_cono(70) + 4                # la boca del gotero libra la pared
-    yb = 16.0                                     # altura de la banda (y de la guía)
+    yb = Y0                                       # la banda del aro nace en la cama (sin islas)
     anillo = revolver_y([(r_cono(h0) + 0.5, 0), (r_cono(h0) + 4.5, 0), (r_cono(h1) + 4.5, h1 - h0),
                          (r_cono(h1) + 0.5, h1 - h0)], 0, yb, zc)
-    puente = Manifold.batch_hull([Manifold.cube([44, 40, 1]).translate([-22, yb - 24, ACC_BACK]),
+    puente = Manifold.batch_hull([Manifold.cube([44, 14 - Y0, 1]).translate([-22, Y0, ACC_BACK]),
                                   Manifold.cube([30, h1 - h0, 1]).translate([-15, yb, zc - r_cono(h0) - 1])])
-    esp = espalda(-40, 40, -24.7, yb + (h1 - h0))
+    esp = espalda(-40, 40, Y0, 14)
     hueco = revolver_y([(0, -50), (r_cono(h0 - 50) + 0.5, -50), (r_cono(h1 + 30) + 0.5, h1 - h0 + 30), (0, h1 - h0 + 30)], 0, yb, zc)
     anillo -= Manifold.cube([30, 60, 80]).translate([-15, yb - 20, zc])   # boca en C para el asa (va hacia fuera)
     pieza = con_anclajes(esp + puente - hueco + anillo)
@@ -170,19 +172,20 @@ def radio_aletas(mesh, hs):
 def c_mesetas():
     v60 = trimesh.load(RAIZ / "meseta-v3/stl/meseta_v3_2_ensamble_uso.stl", process=False)
     ufo = trimesh.load(RAIZ / "meseta-ufo/stl/meseta_ufo_ensamble_uso.stl", process=False)
-    yb, h0, h1, pared, holg = 10.0, 9.0, 17.0, 3.5, 0.6
+    yb, h0, h1, pared, holg = Y0, 9.0, 17.0, 3.5, 0.6   # cunas desde la cama
     zc = ACC_BACK + 38 + 4
-    partes, props = [espalda(-88, 88, -24.7, yb + (h1 - h0))], []
+    partes, props = [espalda(-88, 88, Y0, 14)], []
     for x, mesh in ((-44.0, v60), (44.0, ufo)):
         hs = np.linspace(h0, h1, 9)
         rs = [r + holg for r in radio_aletas(mesh, hs)]
         perfil = [(r, h - h0) for r, h in zip(rs, hs)] + [(r + pared, h - h0) for r, h in zip(rs[::-1], hs[::-1])]
         partes.append(revolver_y(perfil, x, yb, zc))
         puente = Manifold.batch_hull([
-            Manifold.cube([30, 36, 1]).translate([x - 15, yb - 28, ACC_BACK]),
+            Manifold.cube([30, 14 - Y0, 1]).translate([x - 15, Y0, ACC_BACK]),
             Manifold.cube([18, h1 - h0, 1]).translate([x - 9, yb, zc - rs[0] - pared])])
-        hs2 = np.linspace(h0 - 2, h1 + 8, 12)
-        rs2 = [r + holg for r in radio_aletas(mesh, hs2)]
+        hs2 = list(np.linspace(h0 - 2, mesh.bounds[1, 2] - 1.0, 24))
+        rs2 = list(np.maximum.accumulate([r + holg for r in radio_aletas(mesh, hs2)]))   # envolvente que solo crece
+        hs2.append(h1 + 60); rs2.append(rs2[-1])
         hueco = revolver_y([(0, hs2[0] - h0)] + [(r, h - h0) for r, h in zip(rs2, hs2)] + [(0, hs2[-1] - h0)], x, yb, zc)
         partes.append(puente - hueco)
         m = mesh.copy(); m.merge_vertices()
@@ -199,9 +202,7 @@ def d_tubos():
     n, paso, r_t, alto_t = 5, 30.0, 13.0, 96.0
     w = n * paso + 6
     top, fondo, frente_h = 12.0, 34.0, 22.0
-    bloque = Manifold.batch_hull([
-        Manifold.cube([w, top + 24.7, 1]).translate([-w / 2, -24.7, ACC_BACK - 0.5]),
-        Manifold.cube([w, frente_h, 1]).translate([-w / 2, top - frente_h, ACC_BACK + fondo - 1])])
+    bloque = Manifold.cube([w, top - Y0, fondo]).translate([-w / 2, Y0, ACC_BACK - 0.5])   # macizo desde la cama
     zc = ACC_BACK + fondo / 2 + 1
     tapas, tubos = [], []
     for k in range(n):
@@ -238,12 +239,12 @@ def main():
               f"{t.volume/1000:.0f} cm³, estanca {t.is_watertight}, cuerpos {len(t.split(only_watertight=False))}")
         # vista individual: el accesorio sobre un trozo de panel 7 × 7 centrado en su anclaje
         i0, j0 = 3, 3
-        sx, sy = lugar(i0, j0, k != "D_tubos")
+        sx, sy = lugar(i0, j0, k not in ("D_tubos", "A_filtros"))
         pan = panel(7, 7).translate([-sx, -sy, 0])
         exportar(k, {"panel": pan, "pieza": p, "atrezo": prop})
     # pared completa: dos paneles 10 × 9 unidos (20 × 9), los cuatro accesorios colgados
     pan = panel(20, 9)
-    pos = {"A_filtros": lugar(5, 7), "B_gotero": lugar(5, 1), "C_mesetas": lugar(15, 6), "D_tubos": lugar(15, 1, False)}
+    pos = {"A_filtros": lugar(5, 7, False), "B_gotero": lugar(5, 1), "C_mesetas": lugar(15, 6), "D_tubos": lugar(15, 1, False)}
     piezas, props = [], []
     for k, (p, prop) in hechos.items():
         x, y = pos[k]

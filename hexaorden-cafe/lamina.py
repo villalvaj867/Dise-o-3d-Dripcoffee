@@ -8,13 +8,13 @@ H = Path(__file__).parent
 TINTA, PIEDRA, LATON = "#111111", "#5C5C58", "#B39256"
 C = [
     ("A", "Abanico de filtros", "A_filtros_34.png",
-     ["Bolsillo con la silueta del V60 02.", "2 anclajes · 184 × 134 × 28 mm."]),
+     ["Bolsillo con la silueta del V60 02.", "1 anclaje central · 184 × 134 × 28 mm."]),
     ("B", "Aro de gotero", "B_gotero_34.png",
      ["Aro de 60° en C: el asa sale por delante.", "2 anclajes · escurre sobre la barra."]),
     ("C", "Muelle de Mesetas", "C_mesetas_34.png",
      ["Cunas con el perfil real de las aletas.", "V60 + UFO · 2 anclajes · abiertas abajo."]),
     ("D", "Tubos de dosis", "D_tubos_34.png",
-     ["5 tubos de pie; cara inferior a 45°.", "3 anclajes · 156 × 121 × 47 mm."]),
+     ["5 tubos de pie; cara inferior a 45°.", "3 anclajes · 156 × 121 × 46 mm."]),
 ]
 
 
