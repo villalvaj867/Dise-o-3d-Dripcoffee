@@ -238,7 +238,7 @@ def main():
         print(f"{k}: {t.extents[0]:.0f} × {t.extents[1]:.0f} × {t.extents[2]:.0f} mm (x·y·z guía), "
               f"{t.volume/1000:.0f} cm³, estanca {t.is_watertight}, cuerpos {len(t.split(only_watertight=False))}")
         # vista individual: el accesorio sobre un trozo de panel 7 × 7 centrado en su anclaje
-        i0, j0 = 3, 3
+        i0, j0 = 3, (2 if k == "A_filtros" else 3)
         sx, sy = lugar(i0, j0, k not in ("D_tubos", "A_filtros"))
         pan = panel(7, 7).translate([-sx, -sy, 0])
         exportar(k, {"panel": pan, "pieza": p, "atrezo": prop})
