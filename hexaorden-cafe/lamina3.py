@@ -48,19 +48,20 @@ for i, (im_, tit, lin) in enumerate(DET):
         fig.text(x0 + 0.004, 0.440 - j * 0.0135, t, fontsize=10.5, color=TINTA if j == 0 else PIEDRA)
 fig.add_artist(plt.Line2D([0.035, 0.965], [0.405, 0.405], color=LATON, lw=0.8))
 
-P = [("E", "Funda balanza mini", "r3_E_balanza_mini_34.png", "Laterales en pendiente; ranura para cable."),
+P = [("A", "Abanico V60 «rayos»", "r3_A_filtros_34.png", "11 rayos calados: se ve el papel."),
+     ("E", "Funda balanza mini", "r3_E_balanza_mini_34.png", "Laterales en pendiente; ranura para cable."),
      ("F", "Funda balanza normal", "r3_F_balanza_normal_34.png", "Muesca amplia, labio estriado. 3 anclajes."),
      ("G", "Aro de filtros de cesta", "r3_G_filtros_cesta_34.png", "24 estrías que repiten los pliegues."),
-     ("H", "Atril de cucharas", "r3_H_cucharas_cata_34.png", "Bocas abocinadas: la cuchara entra sola."),
+     ("H", "Riel de cucharas de cata", "r3_H_cucharas_cata_34.png", "Cuña a 45°: cuelgan por la paleta."),
      ("I", "Pinza de bolsa", "r3_I_pinza_bolsa_34.png", "Ranura 2,6 mm con boca a 23° y dientes."),
      ("J1", "Jota", "r3_J1_gancho_jota_34.png", "Pastilla 34 × 43; varilla Ø9 → Ø7."),
      ("J2", "Jota doble", "r3_J2_gancho_doble_34.png", "Dos jotas en una pastilla de 58."),
      ("J3", "Clavijas", "r3_J3_clavijas_34.png", "4 clavijas a 45°, bola enrasada.")]
 for n, (k, nom, im_, t) in enumerate(P):
-    fila, col = divmod(n, 4)
-    x0 = 0.035 + col * 0.2325; yb = 0.232 - fila * 0.19
-    img(fig.add_axes([x0, yb, 0.22, 0.152]), im_, F)
-    fig.text(x0 + 0.004, yb - 0.012, f"{k}  {nom}", fontsize=13.5, color=TINTA, weight="bold")
-    fig.text(x0 + 0.004, yb - 0.026, t, fontsize=10, color=PIEDRA)
+    fila, col = divmod(n, 5)
+    x0 = 0.035 + col * 0.186; yb = 0.232 - fila * 0.19
+    img(fig.add_axes([x0, yb, 0.176, 0.152]), im_, F)
+    fig.text(x0 + 0.004, yb - 0.012, f"{k}  {nom}", fontsize=12.5, color=TINTA, weight="bold")
+    fig.text(x0 + 0.004, yb - 0.026, t, fontsize=9.5, color=PIEDRA)
 fig.savefig(H / "propuestas_hexaorden_ronda3.png", facecolor=F)
 print("ok")

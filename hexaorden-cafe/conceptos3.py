@@ -121,21 +121,106 @@ def g_cesta():
     return pieza, c2.pila_cesta().translate([0, Y0 - h0, zc])
 
 
-# ---------- H  atril de cucharas de cata --------------------------------------------------------
+# ---------- H  riel de cucharas de cata ---------------------------------------------------------
+CU_R, CU_H, CU_L, CU_ANG = 21.0, 15.0, 125.0, 12.0   # cuenco Ø42 × 15 de hondo, mango 125 a 12° (a medir)
+CU_RANURA = 9.5                                      # el mango pasa; la paleta (13) apoya
+
+
+def ancho_mango(t):
+    """Ancho del mango a lo largo (t 0 → cuello, 1 → punta): 7 → 8,5 y abre a paleta de 13."""
+    return float(np.interp(t, [0, 0.72, 0.82, 1.0], [7.0, 8.5, 13.0, 13.0]))
+
+
+def cuchara_cata():
+    """Cuchara de cata genérica (acero): cuenco casi semiesférico y mango plano que sale del borde.
+    Ejes locales: borde en z = 0, boca hacia +z, mango hacia +x subiendo CU_ANG."""
+    rs = (CU_R ** 2 + CU_H ** 2) / (2 * CU_H)
+    c = [0, 0, rs - CU_H]
+    casco = Manifold.sphere(rs, 96).translate(c) - Manifold.sphere(rs - 1.2, 96).translate(c)
+    casco ^= Manifold.cube([200, 200, 100]).translate([-100, -100, -100])            # z ≤ 0
+    a = np.radians(CU_ANG); d = np.array([np.cos(a), 0, np.sin(a)])
+    p0 = np.array([CU_R - 2.0, 0, -1.0])
+    ts = np.linspace(0, 1, 14)
+    discos = [Manifold.cylinder(2.4, ancho_mango(t) / 2, ancho_mango(t) / 2, 40, True)
+              .rotate([0, -CU_ANG, 0]).translate(list(p0 + d * CU_L * t)) for t in ts]
+    mango = union(Manifold.batch_hull([discos[i], discos[i + 1]]) for i in range(len(discos) - 1))
+    return casco + mango
+
+
+def cuchara_colgada(x, y_apoyo, z_mango):
+    """Cuchara colgada boca abajo por la paleta: mango vertical hacia arriba, cuenco abajo mirando
+    hacia fuera. El punto donde el mango mide CU_RANURA queda a la altura y_apoyo."""
+    m = cuchara_cata().rotate([0, CU_ANG, 0])        # mango horizontal (+x local), boca 12° hacia el mango
+    T = np.array([[0, 1, 0], [-1, 0, 0], [0, 0, 1]], float).T   # x local → +y guía, y local → −x, z → z
+    m = m.transform(np.c_[T, np.zeros(3)])
+    a = np.radians(CU_ANG)
+    p0 = np.array([CU_R - 2.0, 0, -1.0])
+    zr = -p0[0] * np.sin(a) + p0[2] * np.cos(a)       # z del eje del mango tras girar
+    xr = p0[0] * np.cos(a) + p0[2] * np.sin(a)
+    t_ap = float(np.interp(CU_RANURA, [8.5, 13.0], [0.72, 0.82]))
+    y_loc = xr + CU_L * t_ap                         # altura (y guía) del apoyo antes de mover
+    return m.translate([x, y_apoyo - y_loc, z_mango - zr])
+
+
 def h_cucharas():
-    n, paso, fondo = 4, 30.0, 30.0
-    w = n * paso + 4
-    bloque = caja_in(-w / 2, w / 2, Y0, 14, AB - 2, AB + fondo, rp=4)
-    xs = [-w / 2 + 2 + paso / 2 + k * paso for k in range(n)]
-    zc = AB + 18
-    for x in xs:                       # ranura cortada antes de redondear: la boca queda abocinada
-        bloque -= Manifold.cube([11 + 2 * R, 60, fondo + 10]).translate([x - 5.5 - R, Y0 - 20, zc - 2 - R])
-    bloque = suave(bloque)
-    props = []
-    for x in xs:
-        bloque -= Manifold.cylinder(6, 9, 15, 48).rotate([-90, 0, 0]).translate([x, 14 - 6 + 0.01, zc])  # asiento del cuenco
-        props.append(c2.cuchara().translate([x, 14 - 6 + 4, zc]))
-    return con_anclajes(espalda3(-w / 2, w / 2, Y0, 14) + bloque, (-COL, COL)), union(props)
+    """Riel en cuña: nace en la cama junto a la pared y sube a 45° hasta el frente. Cuatro ranuras
+    abiertas al frente; el mango entra de frente, la paleta apoya arriba y el cuenco cuelga debajo
+    mirando hacia fuera."""
+    n, paso = 4, 48.0
+    w = n * paso + 2
+    zf, zh, yt, h_frente = 34.0, 24.0, 14.0, 9.0      # cara inferior a 44,7° (dy ≥ dz)
+    yb_f = yt - h_frente                                         # canto inferior del frente
+    perfil = [(Y0 + R * SQ2, AB - 2), (yt - R, AB - 2), (yt - R, zf - R), (yb_f + R * SQ2, zf - R)]
+    yq = yb_f + R * SQ2 - (zf - R - (AB - 2))                    # la cara inferior baja a 45° hacia la pared
+    if yq > Y0 + R * SQ2:
+        perfil.append((yq, AB - 2))
+    cuña = c1.prisma_yz(perfil, -w / 2 + R, w / 2 - R)
+    xs = [(k - (n - 1) / 2) * paso for k in range(n)]
+    for x in xs:                                                 # ranura cortada antes de redondear: boca abocinada
+        cuña -= Manifold.cube([CU_RANURA + 2 * R, 80, 40]).translate([x - CU_RANURA / 2 - R, Y0 - 30, zh - 2.0 - R])
+    cuña = suave(cuña)
+    props = [cuchara_colgada(x, yt, zh) for x in xs]
+    pieza = con_anclajes(espalda3(-w / 2, w / 2, Y0, yt) + cuña, (-2 * COL, 0, 2 * COL))
+    return recorta(pieza), union(props)
+
+
+# ---------- A  abanico de filtros V60 («rayos») ----------------------------------------------------
+def a_filtros():
+    """El abanico de la ronda 1 con el lenguaje de la ronda 3 y un gesto: 11 rayos calados en el
+    frente, que nacen en el vértice como el pliegue del filtro y dejan ver el papel blanco."""
+    from manifold3d import CrossSection
+    apice = Y0 + 8.0
+    S = c1.sector().translate([0, apice])
+    lab_lado, hondo = apice + 56, 12.0                          # borde del frente: lados altos, centro bajo
+    xs_b = np.linspace(-140, 140, 141)
+    borde = [(x, lab_lado - hondo * np.exp(-(x / 34) ** 2)) for x in xs_b]
+    bajo_borde = c1.poli(borde + [(140, -400), (-140, -400)])
+    z_fr0 = AB + c1.PILA + 2                                      # cara trasera del frente
+    zf = z_fr0 + 4.0
+    esp_in = S.offset(8 - R).extrude(AB - R + 3).translate([0, 0, -3])
+    bandas = ((S.offset(8 - R) - S.offset(0.8 + R)) ^ c1.bajo(lab_lado - R)).extrude(z_fr0 - (AB - 2)).translate([0, 0, AB - 2])
+    frente = (S.offset(8 - R) ^ bajo_borde.offset(-R)).extrude(zf - R - (z_fr0 + R)).translate([0, 0, z_fr0 + R])
+    cuerpo = suave(bandas + frente)
+    # rayos: ranuras pasantes que se ensanchan de 1,6 a 3,4 mm hacia fuera
+    rayos = []
+    for ang in np.radians(np.linspace(-36, 36, 11)):
+        u = np.array([np.sin(ang), np.cos(ang)])
+        r0 = 17.0
+        r1 = r0
+        while True:                                               # alarga el rayo hasta 6 mm del borde
+            p = np.array([0, apice]) + u * (r1 + 1)
+            if p[1] + 7.5 > lab_lado - hondo * np.exp(-(p[0] / 34) ** 2):
+                break
+            r1 += 1
+        a0 = np.array([0, apice]) + u * r0
+        a1 = np.array([0, apice]) + u * r1
+        cs = CrossSection.circle(0.8, 24).translate(list(a0)) + CrossSection.circle(1.7, 24).translate(list(a1))
+        rayos.append(cs.hull().extrude(30).translate([0, 0, z_fr0 - 5]))
+    cuerpo -= union(rayos)
+    esp = suave(esp_in) ^ semiespacio_z(0)
+    pieza = recorta(con_anclajes(esp + cuerpo, (0,)))
+    filtros = S.extrude(c1.PILA).translate([0, 0, AB + 0.6])
+    return pieza, filtros
 
 
 # ---------- I  pinza de bolsa --------------------------------------------------------------------
@@ -207,10 +292,10 @@ def j3_clavijas():
     return con_anclajes(pieza, (-COL, COL)), None
 
 
-CONCEPTOS = {"E_balanza_mini": e_mini, "F_balanza_normal": f_normal, "G_filtros_cesta": g_cesta,
+CONCEPTOS = {"A_filtros": a_filtros, "E_balanza_mini": e_mini, "F_balanza_normal": f_normal, "G_filtros_cesta": g_cesta,
              "H_cucharas_cata": h_cucharas, "I_pinza_bolsa": i_bolsa,
              "J1_gancho_jota": j1_jota, "J2_gancho_doble": j2_doble, "J3_clavijas": j3_clavijas}
-DOS = c2.DOS
+DOS = tuple(k for k in c2.DOS if k != "H_cucharas_cata")      # H pasa a 3 anclajes (0, ±2 col.)
 
 
 def main():
@@ -233,14 +318,21 @@ def main():
     pared()
 
 
+POS3 = {"A_filtros": (4, 7), "F_balanza_normal": (4, 1), "H_cucharas_cata": (14, 9), "G_filtros_cesta": (14, 2),
+        "I_pinza_bolsa": (23, 11), "E_balanza_mini": (30, 1), "J3_clavijas": (30, 6),
+        "J1_gancho_jota": (29, 9), "J2_gancho_doble": (31, 11)}
+
+
 def pared():
-    """Misma pared que la ronda 2 (panel 28 × 10), con las piezas de la ronda 3."""
-    pan = c1.panel(28, 10)
+    """Pared de la ronda 3: panel 34 × 12 con los nueve accesorios (cajas comprobadas sin tocarse)."""
+    pan = c1.panel(34, 12)
     piezas, props = [], []
-    for k, (i, j) in c2.POS.items():
+    for k, (i, j) in POS3.items():
         p, prop = CONCEPTOS[k]()
         x, y = c1.lugar(i, j, k in DOS)
-        piezas.append(p.translate([x, y, 0]))
+        q = p.translate([x, y, 0])
+        assert (q ^ pan).volume() < 1e-3, k
+        piezas.append(q)
         if prop is not None:
             props.append(prop.translate([x, y, 0]))
     c1.exportar("r3_pared", {"panel": pan, "pieza": union(piezas), "atrezo": union(props)})
