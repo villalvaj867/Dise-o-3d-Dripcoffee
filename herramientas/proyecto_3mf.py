@@ -1,4 +1,4 @@
-"""Crea un proyecto 3MF de ElegooSlicer (una placa) con piezas STL, heredando el perfil de un 3MF probado.
+"""Crea un proyecto 3MF de ElegooSlicer (una o varias placas) con piezas STL, heredando el perfil de un 3MF probado.
 
 No inventa ajustes: copia Metadata/project_settings.config del 3MF de referencia tal cual; solo cambia el
 color del filamento (metadato de vista previa) si se pide.
@@ -9,7 +9,9 @@ Uso:
   --ajuste cambia una clave existente del perfil (se avisa de cada cambio); úsalo lo mínimo.
   --bloqueador añade a la pieza N (0 = la primera) un bloqueador de soporte; el STL va en las mismas
     coordenadas que el STL de la pieza (se mueve con ella).
-  (x, y = centro de la pieza en la cama, mm; la pieza se apoya en z = 0)
+  --objeto N:clave=valor cambia un ajuste solo para la pieza N (p. ej. enable_support=0).
+  Varias placas: repetir --placa "Nombre" en orden y añadir #P a la pieza (pieza.stl@x,y#2 = placa 2).
+  (x, y = centro de la pieza en su cama, mm; la pieza se apoya en z = 0)
 
 Laminar después:
   xvfb-run -a /opt/elegooslicer/squashfs-root/AppRun --slice 1 --outputdir . --export-3mf laminado.3mf salida.3mf
@@ -40,10 +42,11 @@ def malla_xml(mallas):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("referencia"); ap.add_argument("salida")
-    ap.add_argument("--placa", default="")
+    ap.add_argument("--placa", action="append", default=[])
     ap.add_argument("--color", default=None)
     ap.add_argument("--ajuste", action="append", default=[])
     ap.add_argument("--bloqueador", action="append", default=[])
+    ap.add_argument("--objeto", action="append", default=[])
     ap.add_argument("piezas", nargs="+")
     a = ap.parse_args()
 
@@ -60,11 +63,23 @@ def main():
     for b in a.bloqueador:
         n, ruta_b = b.split(":", 1)
         bloq.setdefault(int(n), []).append(ruta_b)
+    por_obj = {}
+    for o in a.objeto:
+        n, kv = o.split(":", 1)
+        k, v = kv.split("=", 1)
+        assert k in ajustes, f"clave inexistente en el perfil: {k}"
+        por_obj.setdefault(int(n), []).append((k, v))
+    placas = a.placa or [""]
+    cols = int(np.ceil(np.sqrt(len(placas))))                  # rejilla de placas del slicer: paso 1,2 × 256 mm
+    en_placa = [[] for _ in placas]
     archivos, objetos, items, rels, inst = {}, [], [], [], []
     sig = 1
     for k, p in enumerate(a.piezas):
         ruta, pos = p.rsplit("@", 1)
+        pos, _, np_ = pos.partition("#")
+        ip = int(np_ or 1) - 1
         x, y = map(float, pos.split(","))
+        x += 307.2 * (ip % cols); y -= 307.2 * (ip // cols)
         m = trimesh.load(ruta, process=False)
         m.merge_vertices()                                     # malla indexada (no cambia posiciones)
         c = m.bounds.mean(0)
@@ -88,6 +103,7 @@ def main():
                     'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n')
         objetos_cfg = (f'  <object id="{oid}">\n    <metadata key="name" value="{nombre}"/>\n'
                        '    <metadata key="extruder" value="1"/>\n' + "".join(
+                       f'    <metadata key="{c}" value="{v}"/>\n' for c, v in por_obj.get(k, [])) + "".join(
                        f'    <part id="{o}" subtype="{st}">\n      <metadata key="name" value="{nm}"/>\n'
                        '      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n'
                        f'      <metadata key="source_file" value="{nm}.stl"/>\n'
@@ -96,16 +112,18 @@ def main():
         inst.append((objetos_cfg, f'    <model_instance>\n      <metadata key="object_id" value="{oid}"/>\n'
                      f'      <metadata key="instance_id" value="0"/>\n      <metadata key="identify_id" value="{100 + k}"/>\n'
                      '    </model_instance>\n'))
+        en_placa[ip].append(inst[-1][1])
 
     modelo = (CABECERA + ' <metadata name="Application">ElegooSlicer-1.5.3.5</metadata>\n'
               ' <metadata name="BambuStudio:3mfVersion">1</metadata>\n <resources>\n' + "".join(objetos) +
               ' </resources>\n <build>\n' + "".join(items) + ' </build>\n</model>\n')
     cfg = ('<?xml version="1.0" encoding="UTF-8"?>\n<config>\n' + "".join(o for o, _ in inst) +
-           '  <plate>\n    <metadata key="plater_id" value="1"/>\n'
-           f'    <metadata key="plater_name" value="{a.placa}"/>\n    <metadata key="locked" value="false"/>\n'
+           "".join(f'  <plate>\n    <metadata key="plater_id" value="{n + 1}"/>\n'
+           f'    <metadata key="plater_name" value="{nom}"/>\n    <metadata key="locked" value="false"/>\n'
            '    <metadata key="filament_map_mode" value="Auto For Flush"/>\n    <metadata key="filament_maps" value="1"/>\n'
-           '    <metadata key="gcode_file" value=""/>\n' + "".join(i for _, i in inst) +
-           '  </plate>\n  <assemble>\n  </assemble>\n</config>\n')
+           '    <metadata key="gcode_file" value=""/>\n' + "".join(en_placa[n]) + '  </plate>\n'
+           for n, nom in enumerate(placas)) +
+           '  <assemble>\n  </assemble>\n</config>\n')
     with zipfile.ZipFile(a.salida, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("[Content_Types].xml", ref.read("[Content_Types].xml"))
         z.writestr("_rels/.rels", '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n'

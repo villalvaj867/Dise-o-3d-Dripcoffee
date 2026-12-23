@@ -5,19 +5,35 @@ import sys, numpy as np, trimesh
 from scipy import ndimage
 f = sys.argv[1]; RB = float(sys.argv[2]) if len(sys.argv) > 2 else 2.0; P = 0.4
 t = trimesh.load(f)
-vg = t.voxelized(P).fill()
+# vóxeles por cortes horizontales rellenos (la voxelización de trimesh agota tiempo y memoria en piezas > 100 mm)
+from manifold3d import Manifold, Mesh
+from PIL import Image, ImageDraw
 pad = int(4 / P)
-inside = np.pad(vg.matrix, pad)
-lo = vg.translation - pad * P
+tm = t.copy(); tm.merge_vertices()
+mf = Manifold(Mesh(tm.vertices.astype(np.float32), tm.faces.astype(np.uint32)))
+nx, ny, nz = (np.ceil(t.extents / P).astype(int) + 1)
+b0 = t.bounds[0] + P / 2
+mat = np.zeros((nx, ny, nz), bool)
+for k in range(nz):
+    im = Image.new("L", (int(nx), int(ny)))
+    for c in sorted(mf.slice(float(b0[2] + k * P)).to_polygons(), key=lambda q: -abs(np.dot(q[:, 0], np.roll(q[:, 1], 1)) - np.dot(q[:, 1], np.roll(q[:, 0], 1)))):
+        horario = np.dot(c[:, 0], np.roll(c[:, 1], -1)) - np.dot(c[:, 1], np.roll(c[:, 0], -1)) < 0
+        ImageDraw.Draw(im).polygon([tuple(q) for q in (c - b0[:2]) / P], fill=0 if horario else 1)
+    mat[:, :, k] = np.asarray(im).T
+inside = np.pad(mat, pad)
+lo = b0 - pad * P
 empty = ~inside
-r = int(round(RB / P)); zz, yy, xx = np.ogrid[-r:r+1, -r:r+1, -r:r+1]
-ball = xx**2 + yy**2 + zz**2 <= r * r
+r = RB / P + 0.5                # medio vóxel de más: la malla se muestrea en el centro (lado seguro)
+R_ = int(np.ceil(r)) + 1
 # border_value=1: fuera del dominio también es vacío (evita falsos positivos en las esquinas)
-acc = ndimage.binary_opening(empty, structure=ball, border_value=1)
+lejos = lambda m, d: ndimage.distance_transform_edt(m) > d
+hueco = np.pad(empty, R_, constant_values=True)
+centros = lejos(hueco, r)                                  # aquí cabe el centro de la bola
+acc = (ndimage.distance_transform_edt(~centros) <= r)[(slice(R_, -R_),) * 3]
 # alcanzable desde fuera: componente de la apertura conectada al borde del dominio
 lab, n = ndimage.label(acc); edge = set(np.unique(np.concatenate([lab[0].ravel(), lab[-1].ravel(), lab[:, 0].ravel(), lab[:, -1].ravel(), lab[:, :, 0].ravel(), lab[:, :, -1].ravel()]))) - {0}
 reach = np.isin(lab, list(edge))
-reach = ndimage.binary_dilation(reach, structure=ball) & empty
+reach = (ndimage.distance_transform_edt(~reach) <= r) & empty if reach.any() else reach
 bad = empty & ~reach
 lab2, n2 = ndimage.label(bad)
 sizes = ndimage.sum(bad, lab2, range(1, n2 + 1)) * P**3

@@ -5,7 +5,7 @@ Lenguaje común (pocos detalles, todos con función y todos imprimibles de pie s
      arriba son curvas, abajo terminan en 45°, así que el redondeo no crea voladizos.
   2. Línea de sombra: espalda y cuerpo se redondean por separado; donde se juntan queda
      un pliegue fino que separa visualmente el accesorio de la placa (parece flotar).
-  3. Estriado solo donde se toca (labio de las fundas, frente de la pinza, aro de cesta):
+  3. Estriado solo donde se toca (labio de las fundas, frente del riel de bolsa, aro de cesta):
      estrías verticales de paso 3 mm, verticales también en la impresión, que esconden
      las líneas de capa.
   4. Ganchos: varilla que se afina de Ø9 a Ø7 y remate en gota; la J apoya un pie plano.
@@ -39,9 +39,19 @@ def suave(m, r=R):
     return m.minkowski_sum(gota(r))
 
 
+def caja_b(x0, x1, y0, y1, z0, z1, r):
+    """caja_r con las dos esquinas de abajo a 45° tangentes al arco: de pie, un cuarto de círculo junto a la
+    cama sería un voladizo casi horizontal en las primeras capas."""
+    r = min(r, (x1 - x0) / 2 - 0.01, (y1 - y0) / 2 - 0.01)      # mismo límite que caja_r
+    assert x1 > x0 and y1 > y0 and z1 > z0, 'pieza más delgada que su redondeo: desaparecería'
+    c = r * (2 - SQ2)
+    cs = c1.poli([(x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - r), (x0, y1 - r), (x0, y0 + c)])
+    return caja_r(x0, x1, y0, y1, z0, z1, r) + cs.extrude(z1 - z0).translate([0, 0, z0])
+
+
 def caja_in(x0, x1, y0, y1, z0, z1, r=R, rp=1.0):
     """Caja encogida lo justo para que, tras `suave`, mida x0..x1 · y0..y1 · z0..z1."""
-    return caja_r(x0 + r, x1 - r, y0 + r * SQ2, y1 - r, z0 + r, z1 - r, max(rp - r, 0.2))
+    return caja_b(x0 + r, x1 - r, y0 + r * SQ2, y1 - r, z0 + r, z1 - r, max(rp - r, 0.2))
 
 
 def semiespacio_z(z0=0.0):
@@ -50,7 +60,7 @@ def semiespacio_z(z0=0.0):
 
 def espalda3(x0, x1, y0, y1, rp=6.0):
     """Espalda z 0..5: cara trasera plana contra el panel, cantos delanteros en gota."""
-    m = suave(caja_r(x0 + R, x1 - R, y0 + R * SQ2, y1 - R, -3, AB - R, rp - R))
+    m = suave(caja_b(x0 + R, x1 - R, y0 + R * SQ2, y1 - R, -3, AB - R, rp - R))
     return m ^ semiespacio_z(0)
 
 
@@ -67,11 +77,14 @@ def estrias_frente(x0, x1, y0, y1, z_cara, paso=3.0, r=0.9, prof=0.55):
 
 
 # ---------- E · F  fundas de balanza -------------------------------------------------------------
-def funda3(ancho, grosor, alto_lado, alto_labio, xs):
+SUELO = 4.4                   # con el canto gota, menos de R·(1+√2) = 3,9 no deja suelo
+
+
+def funda3(ancho, grosor, alto_lado, alto_labio, xs, y_esp=None):
     e = 2 * R + 0.4                                         # pared 3,6: lo mínimo que admite el canto gota
     xi = ancho / 2
     zf = AB + grosor + e                                     # cara delantera del labio
-    suelo = caja_in(-xi - e, xi + e, Y0, Y0 + e, AB - 2, zf)
+    suelo = caja_in(-xi - e, xi + e, Y0, Y0 + SUELO, AB - 2, zf)
     suelo -= caja_r(-7 - R, 7 + R, Y0 - 5, Y0 + 10, AB + 5 - R, zf - e - 3 + R, 2)     # ranura: cable y migas
     lados = union(Manifold.batch_hull([caja_in(s0, s1, Y0, Y0 + alto_lado, AB - 2, AB + 8),
                                        caja_in(s0, s1, Y0, Y0 + alto_labio + 8, zf - 8, zf)])
@@ -81,18 +94,18 @@ def funda3(ancho, grosor, alto_lado, alto_labio, xs):
     labio -= Manifold.cylinder(20, rm + R, rm + R, 128).translate([0, Y0 + alto_labio + rm - 8, zf - 10])
     cuerpo = suave(suelo + lados + labio)
     cuerpo -= estrias_frente(-xi - e + 6, xi + e - 6, Y0 + 4, Y0 + alto_labio - 5, zf)
-    esp = espalda3(-xi - e, xi + e, Y0, max(14, alto_lado * 0.7))
+    esp = espalda3(-xi - e, xi + e, Y0, y_esp or max(14, alto_lado * 0.7))
     return con_anclajes(esp + cuerpo, xs)
 
 
-def e_mini():
+def e_mini(y_esp=None):
     w, t = 102.0, 20.0
-    return funda3(w, t, 62, 26, (-COL, COL)), c2.balanza(100, 100, 18, AB + 1)
+    return funda3(w, t, 62, 26, (-COL, COL), y_esp), c2.balanza(100, 100, 18, AB + 1).translate([0, SUELO - 3.0, 0])
 
 
-def f_normal():
+def f_normal(y_esp=None):
     w, t = 164.0, 33.0
-    return funda3(w, t, 80, 34, (-2 * COL, 0, 2 * COL)), c2.balanza(160, 130, 30, AB + 1.5)
+    return funda3(w, t, 80, 34, (-2 * COL, 0, 2 * COL), y_esp), c2.balanza(160, 130, 30, AB + 1.5).translate([0, SUELO - 3.0, 0])
 
 
 # ---------- G  aro de filtros de cesta -----------------------------------------------------------
@@ -225,18 +238,23 @@ def a_filtros():
 
 # ---------- I  pinza de bolsa --------------------------------------------------------------------
 def i_bolsa():
-    w, z_r, g = 150.0, 34.0, 2.6
+    """Riel de bolsa: la bolsa enrollada (con su alambre o una pinza, 4–10 mm de grueso) entra deslizando por la
+    derecha en un canal; los hombros la sostienen y solo el cuello pasa por la ranura de 3 mm. La ranura recta de
+    la primera versión no retenía nada: la bolsa se salía por su peso."""
+    w, z_r, g, a = 150.0, 34.0, 3.0, 12.0
     zf = z_r + 10
     bloque = suave(caja_in(-w / 2, w / 2, Y0, 14, AB - 2, zf, rp=6))
-    ranura = Manifold.cube([w - 12, 30, g]).translate([-(w - 12) / 2, Y0 - 1, z_r - g / 2])
-    boca = Manifold.batch_hull([Manifold.cube([w - 12, 0.01, 6.0]).translate([-(w - 12) / 2, Y0 - 0.5, z_r - 3.0]),
-                                Manifold.cube([w - 12, 0.01, g]).translate([-(w - 12) / 2, Y0 + 4.0, z_r - g / 2])])
-    bloque -= ranura + boca                                  # boca abocinada (≈ 23°): la bolsa entra sola
-    for k in range(-6, 7):
-        bloque += Manifold.cube([1.2, 22, 0.6]).translate([k * 10 - 0.6, Y0 + 4, z_r - g / 2 - 0.01])
+    y_h, y_t = Y0 + 10, 2.0                                    # hombros de 10 mm; paredes del canal hasta y 2
+    x0, x1 = -w / 2 + 6, w / 2 + 5                             # cerrado a la izquierda, abierto a la derecha
+    canal = c1.prisma_yz([(Y0 - 1, z_r - 3), (Y0 - 0.5, z_r - 3), (Y0 + 4, z_r - g / 2), (y_h, z_r - g / 2), (y_h, z_r - a / 2),
+                          (y_t, z_r - a / 2), (y_t + a / 2, z_r), (y_t, z_r + a / 2), (y_h, z_r + a / 2),   # techo a dos aguas, 45°
+                          (y_h, z_r + g / 2), (Y0 + 4, z_r + g / 2), (Y0 - 0.5, z_r + 3), (Y0 - 1, z_r + 3)], x0, x1)
+    bloque -= canal
     bloque -= estrias_frente(-w / 2 + 8, w / 2 - 8, Y0 + 4, 14 - 4, zf)
-    a = c2.i_bolsa()[1]
-    return con_anclajes(espalda3(-w / 2, w / 2, Y0, 14) + bloque, (-COL, COL)), a
+    caja = lambda dx, y0, y1, dz: Manifold.cube([dx, y1 - y0, dz]).translate([-dx / 2 + 3, y0, z_r - dz / 2])
+    bolsa = caja(130, y_h + .1, y_h + 12, 8) + caja(130, Y0 - 14, y_h + 1, 1.2) + Manifold.batch_hull(
+        [caja(130, Y0 - 210, Y0 - 209, 64), caja(130, Y0 - 14, Y0 - 13.5, 1.2)])
+    return con_anclajes(espalda3(-w / 2, w / 2, Y0, 14) + bloque, (-COL, COL)), bolsa
 
 
 # ---------- J  ganchos ---------------------------------------------------------------------------
@@ -259,7 +277,9 @@ def curva_j(x, r_fondo=4.5, rc=10.0, pie=1.0):
     sube = [(x, cy + d, cz + rc) for d in (8.0, 16.0, 24.0)]
     pts = [(x, 6.0, 5.5)] + arco + sube
     radios = [4.5] * (1 + len(arco)) + [4.2, 3.9, 3.6]
-    return varilla_t(pts, radios, 5.4)
+    # pie: las dos tangentes a 45° de la curva se prolongan hasta la cama (el arco solo sería casi horizontal ahí)
+    esf = [Manifold.sphere(r_fondo, 32).translate([x, cy + a * rc / SQ2, cz + b * rc / SQ2]) for a, b in ((-1, -1), (-2, 0), (-1, 1))]
+    return varilla_t(pts, radios, 5.4) + Manifold.batch_hull(esf[:2]) + Manifold.batch_hull(esf[1:])
 
 
 def pastilla3(w, alto=18.0):
@@ -270,17 +290,17 @@ def recorta(m):
     return m ^ Manifold.cube([2000, 2000, 2000]).translate([-1000, Y0, -1000])
 
 
-def j1_jota():
-    return con_anclajes(recorta(pastilla3(34) + curva_j(0)), (0,)), None
+def j1_jota(alto=18.0):
+    return con_anclajes(recorta(pastilla3(34, alto) + curva_j(0)), (0,)), None
 
 
-def j2_doble():
-    return con_anclajes(recorta(pastilla3(58) + curva_j(-16) + curva_j(16)), (0,)), None
+def j2_doble(alto=18.0):
+    return con_anclajes(recorta(pastilla3(58, alto) + curva_j(-16) + curva_j(16)), (0,)), None
 
 
-def j3_clavijas():
+def j3_clavijas(alto=16.0):
     w = 4 * 34.0
-    pieza = pastilla3(w, 16)
+    pieza = pastilla3(w, alto)
     for k in range(4):
         x = -w / 2 + 17 + k * 34
         pts = [(x, -8.0 + d, 5.5 + d) for d in np.linspace(0, 34, 5)]
