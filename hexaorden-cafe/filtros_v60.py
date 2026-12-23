@@ -67,13 +67,25 @@ def k_cono():
 
 
 # ---------- L  Cuna ----------------------------------------------------------------------------
-def l_cuna(alto_v=42.0, alto_fr=30.0, xs=(0,), esp=24):
+def v_exterior(apice, t, alto, semi):
+    """V exterior con semiángulo `semi` (≤ 44,5°: cara inferior a ≥ 45° en la impresión) que contiene al
+    sector desplazado `t` hasta `alto` sobre el vértice. El sector V60 abre 91° (45,5° por lado): sin esto,
+    la cara de abajo de cada lado queda 0,5° más tumbada que el límite de 45°."""
+    a_s, b = np.radians(c1.ANG_F / 2), np.radians(semi)
+    hondo = (alto * np.tan(a_s) + t / np.cos(a_s)) / np.tan(b) - alto       # vértice exterior más bajo
+    h = alto + 20
+    return c1.poli([(0, apice - hondo), (h * np.tan(b) + hondo * np.tan(b), apice + h),
+                    (-(h + hondo) * np.tan(b), apice + h)])
+
+
+def l_cuna(alto_v=42.0, alto_fr=30.0, xs=(0,), esp=24, semi=None):
     apice = Y0 + 6.0
     S = c1.sector().translate([0, apice])
     pila = c1.PILA
     z0, zf = AB - 2, AB + pila + 2 + 4
-    lados = ((S.offset(6 - R) - S.offset(0.6 + R)) ^ c1.bajo(apice + alto_v - R)).extrude(zf - R - z0).translate([0, 0, z0])
-    frente = (S.offset(6 - R) ^ c1.bajo(apice + alto_fr - R)).extrude(4 - 2 * R + 0.4).translate([0, 0, zf - 4 + R - 0.2])
+    ext = S.offset(6 - R) if semi is None else v_exterior(apice, 6 - R, alto_v, semi) ^ S.offset(40)
+    lados = ((ext - S.offset(0.6 + R)) ^ c1.bajo(apice + alto_v - R)).extrude(zf - R - z0).translate([0, 0, z0])
+    frente = (ext ^ c1.bajo(apice + alto_fr - R)).extrude(4 - 2 * R + 0.4).translate([0, 0, zf - 4 + R - 0.2])
     cuna = suave(lados + frente)
     esp = espalda3(-esp, esp, Y0, 14)
     pieza = recorta(con_anclajes(esp + cuna, xs))
@@ -109,7 +121,7 @@ COL = c1.COL
 
 def l2_cuna_grande():
     """Cuna más alta (pedido del usuario: la 1.ª dejaba mucho filtro al aire): abraza ~2/3 del filtro."""
-    return l_cuna(alto_v=82.0, alto_fr=62.0, xs=(-COL, COL), esp=36)
+    return l_cuna(alto_v=82.0, alto_fr=62.0, xs=(-COL, COL), esp=36, semi=44.5)
 
 
 CONCEPTOS = {"K_cono": k_cono, "L_cuna": l_cuna, "M_varillas": m_varillas, "L2_cuna_grande": l2_cuna_grande}

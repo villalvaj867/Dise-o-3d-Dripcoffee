@@ -5,8 +5,10 @@ color del filamento (metadato de vista previa) si se pide.
 
 Uso:
   python3 herramientas/proyecto_3mf.py referencia.3mf salida.3mf --placa "Nombre" [--color "#111111"] \
-      [--ajuste clave=valor ...] pieza.stl@x,y [pieza.stl@x,y ...]
+      [--ajuste clave=valor ...] [--bloqueador N:bloque.stl ...] pieza.stl@x,y [pieza.stl@x,y ...]
   --ajuste cambia una clave existente del perfil (se avisa de cada cambio); úsalo lo mínimo.
+  --bloqueador añade a la pieza N (0 = la primera) un bloqueador de soporte; el STL va en las mismas
+    coordenadas que el STL de la pieza (se mueve con ella).
   (x, y = centro de la pieza en la cama, mm; la pieza se apoya en z = 0)
 
 Laminar después:
@@ -22,12 +24,17 @@ CABECERA = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xm
             'xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p">\n')
 
 
-def malla_xml(oid, m):
+def objeto_malla(oid, m):
     vs = "".join(f'     <vertex x="{a:.6f}" y="{b:.6f}" z="{c:.6f}"/>\n' for a, b, c in m.vertices)
     ts = "".join(f'     <triangle v1="{a}" v2="{b}" v3="{c}"/>\n' for a, b, c in m.faces)
+    return (f'  <object id="{oid}" type="model">\n   <mesh>\n    <vertices>\n{vs}    </vertices>\n'
+            f'    <triangles>\n{ts}    </triangles>\n   </mesh>\n  </object>\n')
+
+
+def malla_xml(mallas):
+    """mallas: [(oid, malla)] — una pieza y sus volúmenes (bloqueadores) en el mismo archivo."""
     return (CABECERA + ' <metadata name="BambuStudio:3mfVersion">1</metadata>\n <resources>\n'
-            f'  <object id="{oid}" type="model">\n   <mesh>\n    <vertices>\n{vs}    </vertices>\n'
-            f'    <triangles>\n{ts}    </triangles>\n   </mesh>\n  </object>\n </resources>\n <build/>\n</model>\n')
+            + "".join(objeto_malla(o, m) for o, m in mallas) + ' </resources>\n <build/>\n</model>\n')
 
 
 def main():
@@ -36,6 +43,7 @@ def main():
     ap.add_argument("--placa", default="")
     ap.add_argument("--color", default=None)
     ap.add_argument("--ajuste", action="append", default=[])
+    ap.add_argument("--bloqueador", action="append", default=[])
     ap.add_argument("piezas", nargs="+")
     a = ap.parse_args()
 
@@ -48,32 +56,43 @@ def main():
         assert k in ajustes, f"clave inexistente en el perfil: {k}"
         print(f"  ajuste {k}: {ajustes[k]} -> {v}")
         ajustes[k] = v
+    bloq = {}
+    for b in a.bloqueador:
+        n, ruta_b = b.split(":", 1)
+        bloq.setdefault(int(n), []).append(ruta_b)
     archivos, objetos, items, rels, inst = {}, [], [], [], []
+    sig = 1
     for k, p in enumerate(a.piezas):
         ruta, pos = p.rsplit("@", 1)
         x, y = map(float, pos.split(","))
         m = trimesh.load(ruta, process=False)
         m.merge_vertices()                                     # malla indexada (no cambia posiciones)
         c = m.bounds.mean(0)
-        m.apply_translation([-c[0], -c[1], -m.bounds[0, 2] - m.extents[2] / 2])   # centrada, como el slicer
+        mov = [-c[0], -c[1], -m.bounds[0, 2] - m.extents[2] / 2]
+        alto = m.extents[2]
+        m.apply_translation(mov)                                # centrada, como el slicer
         nombre = Path(ruta).stem
-        oid_malla, oid = 2 * k + 1, 2 * k + 2
+        vols = [(sig, m, "normal_part", nombre)]
+        for j, rb in enumerate(bloq.get(k, [])):
+            mb = trimesh.load(rb, process=False); mb.merge_vertices(); mb.apply_translation(mov)
+            vols.append((sig + 1 + j, mb, "support_blocker", Path(rb).stem))
+        oid = sig + len(vols); sig = oid + 1
         f = f"3D/Objects/{nombre}_{oid}.model"
-        archivos[f] = malla_xml(oid_malla, m)
-        objetos.append(f'  <object id="{oid}" type="model">\n   <components>\n'
-                       f'    <component p:path="/{f}" objectid="{oid_malla}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>\n'
-                       '   </components>\n  </object>\n')
-        items.append(f'  <item objectid="{oid}" transform="1 0 0 0 1 0 0 0 1 {x:.4f} {y:.4f} {m.extents[2] / 2:.6f}" '
+        archivos[f] = malla_xml([(o, mm) for o, mm, _, _ in vols])
+        objetos.append(f'  <object id="{oid}" type="model">\n   <components>\n' + "".join(
+                       f'    <component p:path="/{f}" objectid="{o}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>\n'
+                       for o, _, _, _ in vols) + '   </components>\n  </object>\n')
+        items.append(f'  <item objectid="{oid}" transform="1 0 0 0 1 0 0 0 1 {x:.4f} {y:.4f} {alto / 2:.6f}" '
                      'printable="1"/>\n')
         rels.append(f' <Relationship Target="/{f}" Id="rel-{k + 1}" '
                     'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n')
         objetos_cfg = (f'  <object id="{oid}">\n    <metadata key="name" value="{nombre}"/>\n'
-                       '    <metadata key="extruder" value="1"/>\n'
-                       f'    <part id="{oid_malla}" subtype="normal_part">\n      <metadata key="name" value="{nombre}"/>\n'
+                       '    <metadata key="extruder" value="1"/>\n' + "".join(
+                       f'    <part id="{o}" subtype="{st}">\n      <metadata key="name" value="{nm}"/>\n'
                        '      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n'
-                       f'      <metadata key="source_file" value="{Path(ruta).name}"/>\n'
-                       '      <metadata key="source_object_id" value="0"/>\n      <metadata key="source_volume_id" value="0"/>\n'
-                       '    </part>\n  </object>\n')
+                       f'      <metadata key="source_file" value="{nm}.stl"/>\n'
+                       f'      <metadata key="source_object_id" value="0"/>\n      <metadata key="source_volume_id" value="{j}"/>\n'
+                       '    </part>\n' for j, (o, _, st, nm) in enumerate(vols)) + '  </object>\n')
         inst.append((objetos_cfg, f'    <model_instance>\n      <metadata key="object_id" value="{oid}"/>\n'
                      f'      <metadata key="instance_id" value="0"/>\n      <metadata key="identify_id" value="{100 + k}"/>\n'
                      '    </model_instance>\n'))
