@@ -67,17 +67,16 @@ def k_cono():
 
 
 # ---------- L  Cuna ----------------------------------------------------------------------------
-def l_cuna():
+def l_cuna(alto_v=42.0, alto_fr=30.0, xs=(0,), esp=24):
     apice = Y0 + 6.0
     S = c1.sector().translate([0, apice])
     pila = c1.PILA
     z0, zf = AB - 2, AB + pila + 2 + 4
-    alto_v, alto_fr = 42.0, 30.0
     lados = ((S.offset(6 - R) - S.offset(0.6 + R)) ^ c1.bajo(apice + alto_v - R)).extrude(zf - R - z0).translate([0, 0, z0])
     frente = (S.offset(6 - R) ^ c1.bajo(apice + alto_fr - R)).extrude(4 - 2 * R + 0.4).translate([0, 0, zf - 4 + R - 0.2])
     cuna = suave(lados + frente)
-    esp = espalda3(-24, 24, Y0, 14)
-    pieza = recorta(con_anclajes(esp + cuna, (0,)))
+    esp = espalda3(-esp, esp, Y0, 14)
+    pieza = recorta(con_anclajes(esp + cuna, xs))
     filtros = S.extrude(pila).translate([0, 0, AB + 0.6])
     return pieza, filtros
 
@@ -105,25 +104,37 @@ def m_varillas():
     return pieza, filtros
 
 
-CONCEPTOS = {"K_cono": k_cono, "L_cuna": l_cuna, "M_varillas": m_varillas}
+COL = c1.COL
 
 
-def main():
+def l2_cuna_grande():
+    """Cuna más alta (pedido del usuario: la 1.ª dejaba mucho filtro al aire): abraza ~2/3 del filtro."""
+    return l_cuna(alto_v=82.0, alto_fr=62.0, xs=(-COL, COL), esp=36)
+
+
+CONCEPTOS = {"K_cono": k_cono, "L_cuna": l_cuna, "M_varillas": m_varillas, "L2_cuna_grande": l2_cuna_grande}
+DOS = ("L2_cuna_grande",)
+
+
+def main(solo=None):
     pan9 = c1.panel(11, 11)
     for k, f in CONCEPTOS.items():
+        if solo and k not in solo:
+            continue
         p, prop = f()
         t = c1.ib.a_tri(p)
         vol, isl = c2.revisar_impresion(p)
-        sx, sy = c1.lugar(5, 5, False)
+        sx, sy = c1.lugar(5, 5, k in DOS)
         q = p.translate([sx, sy, 0])
         print(f"{k}: {t.extents[0]:.0f} × {t.extents[1]:.0f} × {t.extents[2]:.0f} mm, {t.volume/1000:.0f} cm³, "
               f"y min {p.bounding_box()[1]:.2f}, estanca {t.is_watertight}, cuerpos {len(t.split(only_watertight=False))}, "
               f"voladizo>45° {vol} mm², islas {isl}, panel {round((q ^ pan9).volume(), 2)}/{round((q.translate([0, 5, 0]) ^ pan9).volume(), 2)}, "
               f"atrezo∩pieza {round((prop ^ p).volume(), 2)}, atrezo∩panel {round((prop.translate([sx, sy, 0]) ^ pan9).volume(), 2)}")
-        sx, sy = c1.lugar(3, 2, False)
+        sx, sy = c1.lugar(3, 2, k in DOS)
         c1.exportar("f_" + k, {"panel": c1.panel(7, 7).translate([-sx, -sy, 0]), "pieza": p, "atrezo": prop})
         c1.exportar("f_" + k + "_sola", {"pieza": p})
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(sys.argv[1:] or None)
