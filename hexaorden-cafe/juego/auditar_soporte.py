@@ -6,12 +6,14 @@ import numpy as np, trimesh, matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection
 D = Path(__file__).parent; C21 = 21.650635
-txt = (D / "construir.sh").read_text()
+# sin argumentos: las 4 placas; con  guion.sh archivo.gcode salida.png : una sola placa
+txt = (D / (sys.argv[1] if len(sys.argv) > 1 else "construir.sh")).read_text()
+gs = [Path(sys.argv[2])] if len(sys.argv) > 1 else [next((D / "gcode").glob(f"HexaOrden-Placa{i}-*.gcode")) for i in (1, 2, 3, 4)]
 ANC = {"E": (-C21, C21), "F": (-2*C21, 0, 2*C21), "G": (-C21, C21), "H": (-2*C21, 0, 2*C21), "I": (-C21, C21), "J1": (0,), "J2": (0,), "J3": (-C21, C21)}
 piezas = re.findall(r"([A-Z]\d?_[a-z_]+)@([\d.]+),([\d.]+)#(\d)", txt)
-fig, axs = plt.subplots(1, 4, figsize=(20, 5.6), dpi=110, facecolor="#F2F2F0"); mal = 0
-for ip, ax in enumerate(axs, 1):
-    f = next((D / "gcode").glob(f"HexaOrden-Placa{ip}-*.gcode")); typ, z, x, y = "", 0., 0., 0.; seg, sop = [], []
+fig, axs = plt.subplots(1, len(gs), figsize=(20, 5.6) if len(gs) > 1 else (9, 9), dpi=110, squeeze=False, facecolor="#F2F2F0"); mal = 0
+for ip, ax in enumerate(axs[0], 1):
+    f = gs[ip - 1]; typ, z, x, y = "", 0., 0., 0.; seg, sop = [], []
     for l in open(f, errors="ignore"):
         if l.startswith(";TYPE:"): typ = l[6:].strip()
         elif l.startswith(";Z:"): z = float(l[3:])
@@ -35,4 +37,4 @@ for ip, ax in enumerate(axs, 1):
         print(f"{n}: {k.sum()} puntos de soporte, z máx {zu[k].max():.2f}, fuera de sitio {e.sum()}" +
               (f"  → x {xu[e].min():.1f}..{xu[e].max():.1f}, y {yu[e].min():.1f}..{yu[e].max():.1f}, z {zu[e].min():.1f}..{zu[e].max():.1f}" if e.any() else ""))
     if (~usados).any(): print(f"placa {ip}: {(~usados).sum()} puntos de soporte sin pieza"); mal += (~usados).sum()
-fig.tight_layout(); fig.savefig(D / "bandejas.png", facecolor=fig.get_facecolor()); print("TOTAL fuera de sitio:", mal)
+fig.tight_layout(); fig.savefig(sys.argv[3] if len(sys.argv) > 3 else D / "bandejas.png", facecolor=fig.get_facecolor()); print("TOTAL fuera de sitio:", mal)
