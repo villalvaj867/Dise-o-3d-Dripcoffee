@@ -1,9 +1,9 @@
-# Qué es
-Organizador A4 vertical, 2 compartimentos
-A4 de pie sobre 210: largo interior 216
-Paredes 150/185/220, calado a 45°, sin soportes
-Perfil rápido de la Órbita sin cambios (0,20)
+# Qué cambió
+Pared igual al original: panal hexagonal regular
+Hex 11,85 entre caras, nervio 2, paredes y base 5 mm
+Sin laterales (extremos abiertos, como el original)
+Largo 228; alto 150/185/220; perfil Órbita sin cambios
 # Qué vigilar
-Pieza alta (220 mm): vigilar que no oscile arriba
-Hilos dentro del calado (muchas retracciones)
-Base de 222 × 81: primera capa bien pegada
+Techos de hexágono a 30° (como el original): sin caídas
+Hilos dentro del panal (88 000 retracciones)
+Pieza alta: que la pared trasera no oscile arriba

@@ -1,10 +1,12 @@
 """Organizador de papel A4 de escritorio (2 compartimentos escalonados, paredes caladas) que cabe en la CC2.
 
 El modelo de referencia (Paper_Inbox.stl, 300 × 63 × 155) pone el A4 apaisado: 300 mm no caben en la cama
-de 256. Aquí el A4 va de pie sobre su lado corto (210): largo interior 216, paredes 220 / 185 / 150 de alto
+de 256. Aquí el A4 va de pie sobre su lado corto (210): largo 228, paredes 150 / 185 / 220 de alto
 (≈ 74 % del alto de la hoja, la misma proporción que el original con el A4 apaisado).
 
-Calado: «hexágonos» alargados con punta a 45° arriba y abajo -> 0 voladizos > 45° sin soportes ni puentes.
+Pared igual que el original (medida en su malla): panal regular de hexágonos con punta arriba, 11,85 mm
+entre caras, nervio 2,0, filas cada 12; paredes y base de 5 mm; marco macizo de 6; extremos abiertos.
+Los techos de los hexágonos quedan a 30° de la horizontal (como el original): puente corto, sin soportes.
 Se imprime tal como se usa (base en la cama).
 
   python3 organizador-a4/organizador_a4.py  ->  organizador-a4/stl/organizador_a4.stl
@@ -19,50 +21,52 @@ from shapely.ops import unary_union
 
 # ---------------- parámetros (mm) ----------------
 HOJA = 210.0                    # lado corto del A4 (la hoja apoya en él)
-HOLGURA = 6.0                   # 3 mm por lado
-T = 3.0                         # grosor de paredes y base
-HUECO = 28.0                    # ancho interior de cada compartimento (~250 hojas de 80 g)
+HOLGURA = 6.0
+T = 5.0                         # grosor de paredes y base (= original)
+HUECO = 25.0                    # ancho interior de cada compartimento (original: 22–26)
 ALTOS = [150.0, 185.0, 220.0]   # pared delantera, central y trasera (A4 de pie = 297 de alto)
-PESTANA = 8.0                   # la base sobresale por delante y por detrás (estabilidad)
-R_BASE = 6.0                    # radio de las esquinas de la base
-MARCO = 6.0                     # borde macizo alrededor del calado
-CELDA_W, CELDA_H, NERVIO = 14.0, 10.0, 2.5   # celda: ancho, tramo recto vertical, nervio entre celdas
+PESTANA = 8.0                   # la base sobresale por delante y por detrás (estabilidad: 220 de alto)
+R_BASE = 6.0
+MARCO = 6.0                     # borde macizo arriba y en los extremos (= original)
+# calado = el del original: hexágono regular con punta arriba, 11,85 entre caras, nervio 2,0, filas cada 12
+HEX_CARAS = 11.85
+NERVIO = 13.86 - HEX_CARAS
 SALIDA = Path(__file__).parent / "stl"
 
-LARGO = HOJA + HOLGURA + 2 * T                          # 222
+LARGO = HOJA + HOLGURA + 2 * MARCO                       # 228: la hoja cabe entre los marcos
 Y_PAREDES = [0.0, T + HUECO, 2 * (T + HUECO)]           # cara delantera de cada pared
 FONDO = Y_PAREDES[-1] + T                               # 65
 
 
-def celda(cx, cy):
-    w, h = CELDA_W / 2, CELDA_H / 2
-    return Polygon([(cx, cy - h - w), (cx + w, cy - h), (cx + w, cy + h), (cx, cy + h + w),
-                    (cx - w, cy + h), (cx - w, cy - h)])
+def hexagono(cx, cy, punta_arriba=True):
+    r = HEX_CARAS / np.sqrt(3)                           # radio a los vértices (6,84)
+    ang = np.radians(np.arange(6) * 60 + (90 if punta_arriba else 0))
+    return Polygon(np.c_[cx + r * np.cos(ang), cy + r * np.sin(ang)])
 
 
-def calado(zona):
-    """Celdas completas dentro de `zona` (polígono), en tresbolillo con nervio constante a 45°."""
-    px = CELDA_W + NERVIO
-    py = NERVIO * np.sqrt(2) + CELDA_W + CELDA_H - px / 2
+def panal(zona, punta_arriba=True, origen=(0.0, 0.0)):
+    """Panal regular recortado a `zona` (los hexágonos del borde quedan cortados, como en el original)."""
+    p = HEX_CARAS + NERVIO                               # 13,86 entre centros de una fila
+    q = p * np.sqrt(3) / 2                               # 12,0 entre filas
     x0, y0, x1, y1 = zona.bounds
-    huecos, fila = [], 0
-    y = y0 + CELDA_H / 2 + CELDA_W / 2
-    while y < y1:
-        desfase = (px / 2) if fila % 2 else 0
-        # centrar el patrón en x
-        n = int((x1 - x0 - CELDA_W) // px) + 1
-        xs = x0 + (x1 - x0 - (n - 1) * px) / 2 + desfase + np.arange(-1, n + 1) * px
-        for x in xs:
-            c = celda(x, y)
-            if zona.contains(c):
-                huecos.append(c)
-        y += py; fila += 1
-    return unary_union(huecos)
+    hs = []
+    ox, oy = origen
+    paso_x, paso_y = (p, q) if punta_arriba else (q, p)
+    for j in range(int(np.floor((y0 - oy) / paso_y)) - 1, int(np.ceil((y1 - oy) / paso_y)) + 2):
+        for i in range(int(np.floor((x0 - ox) / paso_x)) - 1, int(np.ceil((x1 - ox) / paso_x)) + 2):
+            if punta_arriba:     # filas desplazadas medio paso
+                hs.append(hexagono(ox + i * p + (p / 2 if j % 2 else 0), oy + j * q))
+            else:                # columnas desplazadas medio paso
+                hs.append(hexagono(ox + i * q, oy + j * p + (p / 2 if i % 2 else 0), False))
+    return unary_union(hs).intersection(zona)
 
 
-def panel(contorno):
-    """Contorno macizo menos el calado (que deja MARCO de borde)."""
-    return contorno.difference(calado(contorno.buffer(-MARCO, join_style=2)))
+def panel(contorno, x_centro):
+    """Pared: contorno menos el panal; marco macizo arriba y en los extremos, el panal llega a la base."""
+    x0, y0, x1, y1 = contorno.bounds
+    zona = box(x0 + MARCO, T, x1 - MARCO, y1 - MARCO)
+    # panal centrado en el largo y con una fila de centros en z = base + 10,3 (como el original: 13,2 − 2,9)
+    return contorno.difference(panal(zona, True, (x_centro, T + 10.26)))
 
 
 def extruir(poly, grosor):
@@ -76,31 +80,19 @@ def extruir(poly, grosor):
 
 def pared_frontal(y0, alto):
     """Pared en el plano XZ con su cara delantera en y = y0."""
-    p = panel(box(0, 0, LARGO, alto))
+    p = panel(box(0, 0, LARGO, alto), LARGO / 2)
     return extruir(p, T).rotate([90, 0, 0]).translate([0, y0 + T, 0])     # (a,b,c) -> (a, -c, b)
-
-
-def pared_lateral(x0, ya, ha, yb, hb):
-    """Pared en el plano YZ (cara en x = x0) entre dos paredes frontales, con el canto superior inclinado."""
-    contorno = Polygon([(ya, 0), (yb, 0), (yb, hb), (ya, ha)])
-    p = panel(contorno)
-    return extruir(p, T).rotate([90, 0, 90]).translate([x0, 0, 0])       # (a,b,c) -> (c, a, b)
 
 
 def base():
     contorno = box(0, -PESTANA, LARGO, FONDO + PESTANA).buffer(-R_BASE, join_style=2).buffer(R_BASE, 64)
-    huecos = [calado(box(T + MARCO / 2, y + T + 2, LARGO - T - MARCO / 2, y + T + HUECO - 2))
-              for y in Y_PAREDES[:-1]]
-    return extruir(contorno.difference(unary_union(huecos)), T)
+    # panal con punta de lado (como la base del original) solo bajo los compartimentos, sin tocar las paredes
+    zonas = unary_union([box(MARCO, y + T + 1, LARGO - MARCO, y + T + HUECO - 1) for y in Y_PAREDES[:-1]])
+    return extruir(contorno.difference(panal(zonas, False, (LARGO / 2, 0))), T)
 
 
 def organizador():
     piezas = [base()] + [pared_frontal(y, h) for y, h in zip(Y_PAREDES, ALTOS)]
-    for k in range(len(Y_PAREDES) - 1):
-        ya, yb = Y_PAREDES[k] + T, Y_PAREDES[k + 1]          # entre las caras interiores
-        ha, hb = ALTOS[k], ALTOS[k + 1]
-        for x0 in (0.0, LARGO - T):
-            piezas.append(pared_lateral(x0, ya - 0.01, ha, yb + 0.01, hb))
     return m3.Manifold.batch_boolean(piezas, m3.OpType.Add)
 
 
