@@ -1,0 +1,9 @@
+# Qué cambió (versión económica, no se vende)
+PLA con presets de FÁBRICA ELEGOO: 0.28 Extra Draft + PLA Basic
+Paredes 1,8 mm, base 1,4, alto 90 / 135 / 180
+Hexágonos grandes (40 mm), cara plana arriba: puente corto
+Marcos en los extremos que unen las 3 paredes
+# Qué vigilar
+Cama a 60 °C (PLA): placa limpia, primera capa pegada
+Techos de los hexágonos (puente de 23 mm): algo de caída es normal
+Cargar PLA y elegir el perfil PLA en la impresora

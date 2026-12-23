@@ -31,11 +31,28 @@ MARCO = 6.0                     # borde macizo arriba y en los extremos (= origi
 # calado = el del original: hexágono regular con punta arriba, 11,85 entre caras, nervio 2,0, filas cada 12
 HEX_CARAS = 11.85
 NERVIO = 13.86 - HEX_CARAS
+T_BASE = T
+PUNTA_ARRIBA = True             # hexágonos de la pared con punta arriba (original)
+NOMBRE = "organizador_a4"
 SALIDA = Path(__file__).parent / "stl"
 
-LARGO = HOJA + HOLGURA + 2 * MARCO                       # 228: la hoja cabe entre los marcos
-Y_PAREDES = [0.0, T + HUECO, 2 * (T + HUECO)]           # cara delantera de cada pared
-FONDO = Y_PAREDES[-1] + T                               # 65
+# Variante ECONÓMICA (--economico): lo más barato y rápido, sin importar el acabado (pedido 2026-12-23).
+# Paredes de 1,8 (2 perímetros por cara), base de 1,4, menos alto, hexágonos grandes de cara plana arriba
+# (el techo es un puente horizontal corto: con hexágonos grandes la punta a 30° colgaría demasiado).
+ECONOMICO = dict(T=1.8, T_BASE=1.4, ALTOS=[90.0, 135.0, 180.0], PESTANA=5.0, R_BASE=4.0, MARCO=8.0,
+                 HEX_CARAS=40.0, NERVIO=5.0, PUNTA_ARRIBA=False, LATERALES=True,
+                 NOMBRE="organizador_a4_economico")
+LATERALES = False               # marcos en los extremos que unen las 3 paredes (rigidez con paredes finas)
+
+
+def derivadas():
+    global LARGO, Y_PAREDES, FONDO
+    LARGO = HOJA + HOLGURA + 2 * MARCO                       # la hoja cabe entre los marcos
+    Y_PAREDES = [0.0, T + HUECO, 2 * (T + HUECO)]           # cara delantera de cada pared
+    FONDO = Y_PAREDES[-1] + T
+
+
+derivadas()
 
 
 def hexagono(cx, cy, punta_arriba=True):
@@ -64,9 +81,10 @@ def panal(zona, punta_arriba=True, origen=(0.0, 0.0)):
 def panel(contorno, x_centro):
     """Pared: contorno menos el panal; marco macizo arriba y en los extremos, el panal llega a la base."""
     x0, y0, x1, y1 = contorno.bounds
-    zona = box(x0 + MARCO, T, x1 - MARCO, y1 - MARCO)
+    zona = box(x0 + MARCO, T_BASE, x1 - MARCO, y1 - MARCO)
     # panal centrado en el largo y con una fila de centros en z = base + 10,3 (como el original: 13,2 − 2,9)
-    return contorno.difference(panal(zona, True, (x_centro, T + 10.26)))
+    z0 = T_BASE + (10.26 if PUNTA_ARRIBA else MARCO + HEX_CARAS / 2)
+    return contorno.difference(panal(zona, PUNTA_ARRIBA, (x_centro, z0)))
 
 
 def extruir(poly, grosor):
@@ -84,22 +102,42 @@ def pared_frontal(y0, alto):
     return extruir(p, T).rotate([90, 0, 0]).translate([0, y0 + T, 0])     # (a,b,c) -> (a, -c, b)
 
 
+def pared_lateral(x0, ya, ha, yb, hb):
+    """Marco en el plano YZ (cara en x = x0) entre dos paredes, con el canto superior inclinado."""
+    contorno = Polygon([(ya, 0), (yb, 0), (yb, hb), (ya, ha)])
+    hueco = contorno.buffer(-MARCO, join_style=2)
+    p = contorno.difference(hueco) if not hueco.is_empty else contorno
+    return extruir(p, T).rotate([90, 0, 90]).translate([x0, 0, 0])       # (a,b,c) -> (c, a, b)
+
+
 def base():
     contorno = box(0, -PESTANA, LARGO, FONDO + PESTANA).buffer(-R_BASE, join_style=2).buffer(R_BASE, 64)
     # panal con punta de lado (como la base del original) solo bajo los compartimentos, sin tocar las paredes
     zonas = unary_union([box(MARCO, y + T + 1, LARGO - MARCO, y + T + HUECO - 1) for y in Y_PAREDES[:-1]])
-    return extruir(contorno.difference(panal(zonas, False, (LARGO / 2, 0))), T)
+    return extruir(contorno.difference(panal(zonas, False, (LARGO / 2, 0))), T_BASE)
 
 
 def organizador():
     piezas = [base()] + [pared_frontal(y, h) for y, h in zip(Y_PAREDES, ALTOS)]
+    if LATERALES:
+        for k in range(len(Y_PAREDES) - 1):
+            ya, yb = Y_PAREDES[k] + T - 0.01, Y_PAREDES[k + 1] + 0.01
+            for x0 in (0.0, LARGO - T):
+                piezas.append(pared_lateral(x0, ya, ALTOS[k], yb, ALTOS[k + 1]))
     return m3.Manifold.batch_boolean(piezas, m3.OpType.Add)
 
 
+def usar(variante):
+    globals().update(variante); derivadas()
+
+
 if __name__ == "__main__":
+    import sys
+    if "--economico" in sys.argv:
+        usar(ECONOMICO)
     SALIDA.mkdir(exist_ok=True)
     me = organizador().to_mesh()
     tm = trimesh.Trimesh(np.array(me.vert_properties)[:, :3], np.array(me.tri_verts), process=False)
     tm.apply_translation(-tm.bounds[0])
-    tm.export(SALIDA / "organizador_a4.stl")
-    print(f"organizador_a4: {tm.extents.round(1)} mm, {tm.volume / 1000:.1f} cm³, estanca={tm.is_watertight}")
+    tm.export(SALIDA / f"{NOMBRE}.stl")
+    print(f"{NOMBRE}: {tm.extents.round(1)} mm, {tm.volume / 1000:.1f} cm³, estanca={tm.is_watertight}")
