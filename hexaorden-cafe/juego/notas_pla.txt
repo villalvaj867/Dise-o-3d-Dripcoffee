@@ -1,0 +1,10 @@
+# Qué es
+Balanza normal, J1, J2, J3, filtros V60 y 3 topes
+PLA: perfil de fábrica CC2 (210 °C, cama 60 °C)
+Capa 0,16; exterior 120 mm/s, interior de fábrica
+Filtros nuevo: 25 g (la cuna, 34 g)
+# Qué vigilar
+Medir antes balanza (164 × 33) y filtro (118)
+Techo de filtros: puente de 28 mm sin caer
+Paredes finas de 1,3 mm bien pegadas
+Puntas de ganchos limpias, sin pelillos

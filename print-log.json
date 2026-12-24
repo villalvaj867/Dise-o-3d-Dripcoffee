@@ -32,6 +32,22 @@
       "material": "PETG Bambu Lab Basic negro",
       "resultado": "perfecto",
       "notas": "Punta sin chaflán: sin gotas ni pelillos. Pendiente: probar la UFO en un gotero UFO real."
+    },
+    {
+      "fecha": "2026-12-23",
+      "pieza": "Cuna de filtros V60 HexaOrden",
+      "gcode": "hexaorden-cafe/cuna-v60/gcode/Cuna-V60-HexaOrden-x1-CC2.gcode",
+      "material": "PETG",
+      "resultado": "impresa",
+      "notas": "El usuario la encuentra demasiado grande y sin cubierta; la sustituye K2 (juego/filtros_cubierto.py). Fecha aproximada."
+    },
+    {
+      "fecha": "2026-12-24",
+      "pieza": "Tope de seguro HexaOrden x2",
+      "gcode": "hexaorden-cafe/tope-seguro/gcode/Tope-Seguro-HexaOrden-x2-CC2.gcode",
+      "material": "PETG (supuesto: el del perfil)",
+      "resultado": "perfecto",
+      "notas": "Según el usuario, perfectos. Fecha aproximada."
     }
   ]
 }

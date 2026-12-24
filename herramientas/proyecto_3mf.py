@@ -7,6 +7,7 @@ Uso:
   python3 herramientas/proyecto_3mf.py referencia.3mf salida.3mf --placa "Nombre" [--color "#111111"] \
       [--ajuste clave=valor ...] [--bloqueador N:bloque.stl ...] pieza.stl@x,y [pieza.stl@x,y ...]
   --ajuste cambia una clave existente del perfil (se avisa de cada cambio); úsalo lo mínimo.
+  --perfil ajustes.json cambia de una vez las claves de un perfil de fábrica ya resuelto (ver hexaorden-cafe/juego/perfil_pla.py).
   --bloqueador añade a la pieza N (0 = la primera) un bloqueador de soporte; el STL va en las mismas
     coordenadas que el STL de la pieza (se mueve con ella).
   --objeto N:clave=valor cambia un ajuste solo para la pieza N (p. ej. enable_support=0).
@@ -45,6 +46,7 @@ def main():
     ap.add_argument("--placa", action="append", default=[])
     ap.add_argument("--color", default=None)
     ap.add_argument("--ajuste", action="append", default=[])
+    ap.add_argument("--perfil", default=None)
     ap.add_argument("--bloqueador", action="append", default=[])
     ap.add_argument("--objeto", action="append", default=[])
     ap.add_argument("piezas", nargs="+")
@@ -52,6 +54,11 @@ def main():
 
     ref = zipfile.ZipFile(a.referencia)
     ajustes = json.loads(ref.read("Metadata/project_settings.config"))
+    if a.perfil:
+        nuevo = json.loads(Path(a.perfil).read_text())
+        n = sum(ajustes.get(k) != v for k, v in nuevo.items())
+        ajustes.update(nuevo)
+        print(f"  perfil {a.perfil}: {n} claves distintas de la referencia")
     if a.color:
         ajustes["filament_colour"] = [a.color] * len(ajustes.get("filament_colour", [a.color]))
     for kv in a.ajuste:

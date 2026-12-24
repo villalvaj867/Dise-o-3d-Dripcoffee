@@ -23,6 +23,7 @@ def _mod(n, f):
 
 c3 = _mod("c3", D.parent / "conceptos3.py")
 tp = _mod("tp", D.parent / "tope-seguro/tope.py")
+fc = _mod("fc", D / "filtros_cubierto.py")
 c1, c2, cu, COL, Y0 = c3.c1, c3.c2, tp.cu, c3.COL, c3.Y0
 
 # nombre: (constructor, anclajes, (x, dy) del tope)
@@ -34,6 +35,7 @@ JUEGO = {
     "I_pinza_bolsa": (c3.i_bolsa, (-COL, COL), (0, 0)),
     "J1_gancho_jota": (lambda: c3.j1_jota(26.5), (0,), (0, 12.5)),
     "J2_gancho_doble": (lambda: c3.j2_doble(26.5), (0,), (0, 12.5)),
+    "K2_filtros_cubierto": (lambda: fc.construye(c3)[:2], (0,), (0, 12.5)),
     "J3_clavijas": (lambda: c3.j3_clavijas(14.0), (-COL, COL), (0, 0)),
 }
 
@@ -61,6 +63,7 @@ def revisa(k):
     # voladizo real del cuerpo: caras que miran abajo a > 46° (sin las uñas, z < 0, ni la cama)
     q_ = t.face_normals[:, 1] < -np.sin(np.radians(46)); cen = t.triangles_center
     q_ &= (cen[:, 2] > 0.01) & (cen[:, 1] > Y0 + .05)
+    if k.startswith("K2"): q_ &= cen[:, 1] < 104                          # puente de 28 mm del techo, a propósito
     peor = t.area_faces[q_].sum()
     donde = f" en y {cen[q_, 1].min():.1f}..{cen[q_, 1].max():.1f}, z {cen[q_, 2].min():.1f}..{cen[q_, 2].max():.1f}" if q_.any() else ""
     fz, e, P, U = tp.ceder((1.4, tp.Y_PAD), tp.TRASLAPE + .1)
@@ -69,6 +72,8 @@ def revisa(k):
         tp.prisma(tp.une(tp.unary_union([rig, raiz]), tp.deforma(pata, P, U)), tp.Z_F, tp.Z1 + 1.5, .3)
     ced = ced.translate([tx, dy, 0]); amb = pan + p
     sal = max([v(ced.translate([0, 0, z]), amb) for z in np.arange(0, 8.3, 1)] + [v(ced.translate([0, y, 8.2]), amb) for y in np.arange(0, 60, 3.)])
+    # si hay techo no se puede subir: ¿sale recto hacia fuera?
+    sal = min(sal, max(v(ced.translate([0, 0, z]), amb) for z in np.arange(0, 40, 2.)))
     b = p.bounding_box()
     cae = None if prop is None else v(prop.translate([0, -4, 0]), p) - v(prop, p)     # el objeto baja 4 mm: ¿lo para la pieza?
     cu.a_tri(p.transform(cu.A_IMPRESION)).export(D / f"stl/{k}.stl")
