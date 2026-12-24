@@ -16,7 +16,7 @@ ALA, LABIO, PUENTE = 7.0, 20.0, 28.0
 L_F, ANG = 118.0, 91.0           # V60 02 supuesto (medir)
 
 
-def construye(c3):
+def construye(c3, placa=None):
     c1, Y0, AB, SQ2 = c3.c1, c3.Y0, c3.AB, c3.SQ2
     sob = L_F * np.sin(np.radians(ANG - 90))                    # el sector abre 1° más que la escuadra
     ancho = L_F + sob + 2 * HOLG
@@ -38,7 +38,7 @@ def construye(c3):
     cuerpo = c3.suave(aro + ala + lab, RG) ^ c3.semiespacio_z(0)
     for x0, x1 in ((xL + 12, -8), (8, xR - 12)):                # suelo abierto: menos material y no junta polvo
         cuerpo -= c3.c2.caja_r(x0, x1, 7.5, zf - T - 2.5, 0, 6, 3).rotate([90, 0, 0]).translate([0, Y0 + 4, 0])
-    pieza = c3.recorta(c3.con_anclajes(c3.espalda3(-17, 17, Y0, 26.5) + cuerpo, (0,)))
+    pieza = c3.recorta(c3.con_anclajes((placa or c3.espalda3(-17, 17, Y0, 26.5)) + cuerpo, (0,)))
     sector = c1.sector(L_F, ANG).rotate(-(90 - ANG / 2)).translate([ax, ay])
     return pieza, sector.extrude(FONDO - 1).translate([0, 0, AB + .5]), dict(ancho=ancho + 2 * T, yt=yt + T - Y0, zf=zf, punta=(ax, ay), sector=sector)
 

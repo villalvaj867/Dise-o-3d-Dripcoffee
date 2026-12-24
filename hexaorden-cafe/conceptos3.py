@@ -80,12 +80,13 @@ def estrias_frente(x0, x1, y0, y1, z_cara, paso=3.0, r=0.9, prof=0.55):
 SUELO = 4.4                   # con el canto gota, menos de R·(1+√2) = 3,9 no deja suelo
 
 
-def funda3(ancho, grosor, alto_lado, alto_labio, xs, y_esp=None):
+def funda3(ancho, grosor, alto_lado, alto_labio, xs, y_esp=None, ventanas=((-7, 7, 5),)):
     e = 2 * R + 0.4                                         # pared 3,6: lo mínimo que admite el canto gota
     xi = ancho / 2
     zf = AB + grosor + e                                     # cara delantera del labio
     suelo = caja_in(-xi - e, xi + e, Y0, Y0 + SUELO, AB - 2, zf)
-    suelo -= caja_r(-7 - R, 7 + R, Y0 - 5, Y0 + 10, AB + 5 - R, zf - e - 3 + R, 2)     # ranura: cable y migas
+    for v0, v1, dz in ventanas:                                          # ranuras: cable, migas, dedo del seguro
+        suelo -= caja_r(v0 - R, v1 + R, Y0 - 5, Y0 + 10, AB + dz - R, zf - e - 3 + R, 2)
     lados = union(Manifold.batch_hull([caja_in(s0, s1, Y0, Y0 + alto_lado, AB - 2, AB + 8),
                                        caja_in(s0, s1, Y0, Y0 + alto_labio + 8, zf - 8, zf)])
                   for s0, s1 in ((-xi - e, -xi), (xi, xi + e)))         # canto superior en pendiente
