@@ -1,0 +1,7 @@
+# Qué es
+Bandeja de mesa para llaves, 130 × 85 × 22
+Zona llaves 86 mm + zona monedas 38 mm
+PLA, presets de fábrica: 0.28 Extra Draft + PLA Basic
+# Qué vigilar
+Primera capa: el suelo ocupa casi toda la pieza
+Cama 60 °C, placa limpia
