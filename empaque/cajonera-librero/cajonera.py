@@ -1,7 +1,7 @@
 """Cajonera impresa que tapa un cuadro del librero (420 x 410): 2 columnas x 3 filas, sin láminas ni cortes.
 
 - cajon (x6): se imprime como sale en uso, en modo espiral (un trazo). Paredes acanaladas: rígidas con una sola pasada.
-  El frente es más ancho que el cuerpo (tapa los costados) y arriba se abre a 43° como uñero para tirar.
+  Frente de listones (frentes.py), más ancho que el cuerpo; arriba una pestaña de lado a lado a 43° para tirar.
 - centro (x2): perfil en I hueco, parado, en espiral. Va entre las dos columnas; se apilan dos.
 - riel (x4): escuadra para las paredes, atornillada o con cinta doble faz; ala arriba a 137,5 y 273 mm del piso.
 Ejes del cajón: x ancho, y fondo (frente en 0, uñero hacia -y), z alto.
@@ -17,7 +17,7 @@ FILAS, PASO = 3, 136.5
 LINEA = 0.5                          # ancho de la pasada en espiral
 CUERPO, FRENTE, FONDO, ALTO = 201.0, 207.5, 232.0, 131.5
 OREJA = 2 * LINEA                    # el frente sobresale del cuerpo como doble pasada
-UNA, UNA_W, UNA_H = 12.0, 100.0, 13.0  # uñero: cuánto sale, ancho y alto (43° de voladizo)
+UNA_W = 100.0
 ALMA, ALA, ESP = 6.0, 14.0, 2 * LINEA
 LARGO = 200.0                        # largo de centro y rieles
 RIEL_T, RIEL_ALTO = 2.0, 18.0
@@ -57,17 +57,9 @@ def contorno():
 
 
 def cajon():
-    P, W = contorno(); n = len(P)
-    zs = [0, ALTO - UNA_H, *np.linspace(ALTO - UNA_H, ALTO, 14)[1:]]
-    an = [np.c_[P[:, 0], P[:, 1] - W * UNA * max(0, (z - (ALTO - UNA_H)) / UNA_H), np.full(n, z)] for z in zs]
-    for a in (an[0], an[-1]): assert Polygon(a[:, :2]).is_valid
-    V = np.vstack(an); T = []
-    for k in range(len(zs) - 1):
-        a = k * n + np.arange(n); b = k * n + (np.arange(n) + 1) % n
-        T += [np.c_[a, b, b + n], np.c_[a, b + n, a + n]]
-    T.append(np.array(m3.triangulate([an[0][:, :2]]))[:, ::-1])
-    T.append(np.array(m3.triangulate([an[-1][:, :2]])) + (len(zs) - 1) * n)
-    return trimesh.Trimesh(V, np.vstack(T), process=False)
+    """Frente de listones (elegido por el usuario el 2026-12-25; variantes en frentes.py)."""
+    import frentes
+    return frentes.cajon("A_listones")
 
 
 def extruir(p, h):
@@ -98,7 +90,8 @@ def riel():
 
 def montaje(abierto=None, sale=110):
     """Todo en posición de uso. Ejes: x ancho, y fondo (borde de las tablas en 0), z alto. [(nombre, malla)]"""
-    out = []; m = RIEL_T; y0 = 5.0                     # soportes a 5 mm del borde; el frente queda en y = 3
+    out = []; y0 = 5.0        # soportes a 5 mm del borde: ahí topan las orejas del frente
+    import frentes; tope = OREJA - float(frentes.DIBUJO['A_listones'](FRENTE / 2, 0)) + .2
     xs = [HUECO_W / 4 + d for d in (-.9, HUECO_W / 2 + .9)]
     rot = lambda a, e: trimesh.transformations.rotation_matrix(np.radians(a), e)
     for k in range(2):
@@ -113,7 +106,7 @@ def montaje(abierto=None, sale=110):
             if lado: r.apply_transform(np.diag([-1, 1, 1, 1]))
             r.apply_translation((0 if not lado else HUECO_W, y0 - r.bounds[0][1], z - r.bounds[1][2])); out.append(("riel", r))
         for j, x in enumerate(xs):
-            q = cajon(); q.apply_translation((x, y0 - OREJA - .2 - (sale if abierto == (i, j) else 0), z + .05)); out.append(("cajon", q))
+            q = cajon(); q.apply_translation((x, y0 - tope - (sale if abierto == (i, j) else 0), z + .05)); out.append(("cajon", q))
     return out
 
 

@@ -1,10 +1,10 @@
-# Que es
-Cajon de 208 x 131 mm de frente y 23 cm de fondo
+# Que cambia
+Frente de listones verticales, cada 15 mm
+Pestana de lado a lado para tirar (antes al centro)
+Fondo 229 mm (antes 232); cuerpo y soportes iguales
 Imprimir 6 iguales, uno por cama
-Un solo trazo en espiral, pared acanalada
-PLA, perfil de fabrica 0.28 Extra Draft
 # Que vigilar
 Ocupa casi toda la cama: despejar los bordes
 Esquinas del fondo: que no se levanten
-Ultimos 13 mm: el frente se inclina a 43 grados
+Ultimos 11 mm: el frente se inclina a 43 grados
 No pausar: en espiral la pausa deja marca

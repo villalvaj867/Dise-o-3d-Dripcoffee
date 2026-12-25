@@ -17,6 +17,7 @@ uno() { # nombre material piezas ajustes
 R=""; for i in 0 1 2 3; do R="$R $D/stl/riel.stl@$((92 + 24 * i)),132"; done
 for m in PLA PETG; do
   uno 1-Cajon $m "$D/stl/cajon.stl@128,136" $E --ajuste bottom_shell_layers=3 & a=$!
+  [ "${1:-}" = cajon ] && { wait $a; continue; }   # ./construir.sh cajon: solo relamina el cajón
   uno 2-Centro $m "$D/stl/centro.stl@128,130" $E --ajuste bottom_shell_layers=0 & b=$!
   uno 3-Rieles $m "$R" & c=$!
   wait $a; wait $b; wait $c
