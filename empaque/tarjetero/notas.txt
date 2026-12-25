@@ -1,0 +1,9 @@
+# Que es
+Tarjetero de mesa: 5 ranuras de 18 mm (~45 tarjetas c/u)
+131 x 46 x 45 mm, pared 1,15 mm
+Un solo trazo continuo (modo espiral), linea 0,62
+PLA y perfil de fabrica 0.28 Extra Draft
+# Que vigilar
+Primera capa: es solo una linea doble, placa limpia
+Puntas de los respaldos: que no vibren arriba
+No pausar: en espiral la pausa deja marca
