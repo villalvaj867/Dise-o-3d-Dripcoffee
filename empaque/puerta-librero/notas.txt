@@ -1,0 +1,8 @@
+# Que es
+Herrajes de una puerta: 2 bisagras, 2 pasadores, 1 tirador
+Para lamina de 3 mm cortada a 423 x 421 mm
+PLA, perfil de fabrica 0.28 Extra Draft
+# Que vigilar
+Lengueta del tirador: 1,2 mm de grosor y 36 de alto
+Pasadores: son bajitos, que no se despeguen
+Primera capa pareja en las 7 piezas
