@@ -2,7 +2,7 @@
 import re, trimesh, numpy as np
 from pathlib import Path
 D=Path(__file__).parent; m=trimesh.load(D/"stl/M_molino_m01.stl",process=False); c=m.bounds.mean(0); typ="";z=x=y=0;S=[]
-for l in open(D/"gcode/HexaOrden-Molino-M01-v2-PLA-CC2.gcode"):
+for l in open(D/"gcode/HexaOrden-Molino-M01-v3-PLA-CC2.gcode"):
     if l.startswith(";TYPE:"): typ=l[6:]
     elif l.startswith(";Z:"): z=float(l[3:])
     elif l[:3] in("G1 ","G2 ","G3 "):

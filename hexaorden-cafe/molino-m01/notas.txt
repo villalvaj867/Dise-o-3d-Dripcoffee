@@ -1,10 +1,11 @@
 # Qué es
-Funda de pared para el molino Millab M01
+Soporte con pinza para el molino Millab M01
+Los brazos se abren al entrar y abrazan el cuerpo
+Base con borde: sostiene el peso
 2 anclajes y seguro integrado (clic)
-Mismo perfil PLA que balanza, ganchos y filtros
-Hueco Ø62,4 para el pie (Ø58,5–61 según fotos)
+
 # Qué vigilar
-Medir antes el pie del molino: máx. Ø61,5
+Medir antes: cuerpo Ø56–59 y pie máx. Ø61,5
+Brazos: capas bien unidas, sin grietas
 Lengüeta trasera: que se mueva, sin soldarse
-Pared curva alta: sin ondas ni despegue
 Soporte solo detrás, bajo las uñas
