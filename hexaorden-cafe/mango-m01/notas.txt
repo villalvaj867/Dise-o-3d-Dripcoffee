@@ -1,0 +1,10 @@
+# Qué es
+Soporte macizo para el mango del Millab M01, en PETG
+El eje del pomo cae en la U; la varilla cuelga entre placas
+6 paredes y relleno 50 %; 2 anclajes y seguro (clic)
+Perfil PETG de la cuna V60, solo más macizo
+# Qué vigilar
+Medir antes: eje Ø11 y varilla Ø8 (medidas de fotos)
+Primeras capas: poca base (4,5 cm²), placa muy limpia
+Lengüeta trasera: que se mueva, sin soldarse
+Soporte solo detrás, bajo las uñas
