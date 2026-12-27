@@ -6,7 +6,7 @@ Los brazos nacen del lomo y suben a 45° (sin soporte) y flexionan en el plano d
 MEDIDAS del M01: Timemore da Ø66 × 197, mango 196, 1,1 kg con mango. Los 66 son los de la TAPA: la silueta sacada de las
 fotos frontales oficiales da pie Ø58,5–61, vaso Ø55–57 y cuerpo Ø56–59 (según se escale por el alto o por la tapa).
 El hueco sirve para todo ese margen. Sin medir con calibre.
-Uso: python3 molino.py
+Uso: python3 molino.py [petg]
 """
 import sys
 from pathlib import Path
@@ -19,7 +19,8 @@ c1, c3, cu, COL, Y0, AB = s.c1, s.c3, s.cu, s.COL, s.Y0, s.c3.AB
 D_M, H_M, PESO = 61.0, 197.0, 1.1           # pie: el mayor valor posible
 E_MIN = 58.5 / 61.0                         # el pie más pequeño posible
 HOLG = 0.7                                  # holgura del pie en la base
-T, RG = 1.8, 0.65                           # grueso de los brazos; canto
+PETG = "petg" in sys.argv                    # PETG: menos rígido → brazos más gruesos para apretar lo mismo
+T, RG = (2.1 if PETG else 1.8), 0.65        # grueso de los brazos; canto
 D_PINZA = 55.0                              # hueco libre de la pinza: menor que el cuerpo más fino (56) → siempre aprieta
 BOCA = 66.0                                 # media apertura delantera (°)
 TOPE, LABIO = 96.0, 7.0                     # altura de la pinza (desde la cama); borde de la base sobre el suelo
@@ -30,7 +31,7 @@ Z_L = AB + 0.5 + 1.25                       # apoyo trasero firme del cuerpo (el
 ZP = Z_L + RP                               # eje de la pinza en reposo
 H1, H2 = 38.0, 45.0                         # hasta H1 el hueco deja pasar el pie (también levantado); desde H2, pinza
 F0 = 150.0                                  # los brazos nacen en la cama hasta este ángulo (180 = pared) y luego suben a 45°
-E_MOD = 3000.0                              # PLA, supuesto
+E_MOD = 1900.0 if PETG else 3000.0          # supuesto
 
 
 def r_int(h):
@@ -123,6 +124,7 @@ def atrezo():
 
 
 s.SEG["M_molino_m01"] = (lambda: (pieza(), molino(.93)), (-COL, COL), 0.0, 20.0, 4.8, s.Y_D - Y0)
+if PETG: D = D / "petg"                      # sus STL van aparte: petg/stl/
 s.D = D
 
 
