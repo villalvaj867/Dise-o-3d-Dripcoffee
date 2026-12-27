@@ -2,9 +2,9 @@
 Funda de pared para el molino Millab M01
 2 anclajes y seguro integrado (clic)
 Mismo perfil PLA que balanza, ganchos y filtros
-Hueco Ø68,4 para un cuerpo de Ø66
+Hueco Ø62,4 para el pie (Ø58,5–61 según fotos)
 # Qué vigilar
-Medir antes el molino con calibre (Ø66)
+Medir antes el pie del molino: máx. Ø61,5
 Lengüeta trasera: que se mueva, sin soldarse
 Pared curva alta: sin ondas ni despegue
 Soporte solo detrás, bajo las uñas
