@@ -3,9 +3,10 @@
 El eje del pomo (horizontal) descansa en una U de 12 mm de hondo, por delante y por detrás de la varilla; la varilla
 cuelga entre dos placas. Entra por la derecha, levantado, y baja: no puede salir hacia delante ni hacia los lados.
 Todo nace en la cama o sube a 45° desde el pilar izquierdo: la carga se apoya en las capas, no las separa.
-MEDIDAS del mango sacadas de las fotos frontales de Timemore, escaladas con su largo publicado (196 mm): varilla Ø7,8,
-casquillo Ø8,4, eje Ø11 × 23 (11 mm del centro de la varilla al pomo, 12,3 hacia el otro lado), pomo Ø49 × 38 con base
-Ø20, disco del cubo a 141 mm del eje. Sin medir con calibre. Peso supuesto: 0,3 kg.
+MEDIDAS del mango sacadas de las fotos frontales de Timemore. En el plano del fabricante (PDF) los 196 mm van del borde de
+la tapa al borde del pomo, no son el largo del mango; escalado con la tapa Ø66 da: varilla Ø7,5, casquillo Ø8,5, eje Ø10,4,
+cuello casquillo-pomo 6,5, pomo Ø48,7. Los valores de abajo son algo mayores (holgura extra); comprobado que encaja con ambos.
+Sin medir con calibre. Peso supuesto: 0,3 kg.
 Uso: python3 mango.py
 """
 import sys

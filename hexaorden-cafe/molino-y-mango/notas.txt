@@ -1,10 +1,10 @@
-# Qué es
-Pinza del molino M01 (izquierda) y soporte del mango (derecha)
-Todo en PETG, en una sola placa
-Pinza: brazos de 2,1 mm (en PLA eran 1,8)
-Mango: igual que antes, casi macizo
+# Qué cambió (v2)
+Pinza ajustada al plano del fabricante (vaso Ø58)
+Base: hueco Ø63,6 (antes 62,4) para el pie de Ø61,6
+Pinza: hueco Ø57 (antes 55) para el cuerpo de Ø59,3
+Mango: sin cambios
 # Qué vigilar
-Medir antes: cuerpo Ø56–59, pie máx. Ø61,5, eje Ø11
 Primeras capas del mango: poca base, placa muy limpia
 Hilos entre las dos piezas: PETG bien seco
 Lengüetas traseras: que se muevan, sin soldarse
+Soportes solo detrás, bajo las uñas

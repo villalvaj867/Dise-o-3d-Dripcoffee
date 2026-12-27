@@ -2,7 +2,7 @@
 import re, trimesh, numpy as np
 from pathlib import Path
 D = Path(__file__).parent; H = D.parent; S = []; typ = ""; z = x = y = 0
-for l in open(D / "gcode/HexaOrden-Molino-y-Mango-M01-PETG-CC2.gcode"):
+for l in open(D / "gcode/HexaOrden-Molino-y-Mango-M01-v2-PETG-CC2.gcode"):
     if l.startswith(";TYPE:"): typ = l[6:]
     elif l.startswith(";Z:"): z = float(l[3:])
     elif l[:3] in ("G1 ", "G2 ", "G3 "):

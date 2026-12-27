@@ -3,9 +3,9 @@
 El peso descansa en una base con borde bajo; dos brazos abiertos por delante abrazan el cuerpo. El molino entra
 levantado 1 cm y a presión: los brazos se abren, se cierran detrás y quedan apretando. Luego baja a la base.
 Los brazos nacen del lomo y suben a 45° (sin soporte) y flexionan en el plano de las capas.
-MEDIDAS del M01: Timemore da Ø66 × 197, mango 196, 1,1 kg con mango. Los 66 son los de la TAPA: la silueta sacada de las
-fotos frontales oficiales da pie Ø58,5–61, vaso Ø55–57 y cuerpo Ø56–59 (según se escale por el alto o por la tapa).
-El hueco sirve para todo ese margen. Sin medir con calibre.
+MEDIDAS: plano acotado del fabricante (PDF del usuario, pág. 18): tapa Ø66, vaso Ø58, alto 197, ~1,1 kg con mango. Pie y
+cuerpo no vienen acotados: medidos en 4 fotos frontales y en el plano, escalados con el vaso Ø58: pie Ø61,2–61,8 y cuerpo
+Ø59,0–60,5. Se comprueba con márgenes a ambos lados.
 Uso: python3 molino.py [petg]
 """
 import sys
@@ -16,18 +16,18 @@ D = Path(__file__).parent; sys.path.insert(0, str(D.parent / "juego"))
 import seguro as s
 c1, c3, cu, COL, Y0, AB = s.c1, s.c3, s.cu, s.COL, s.Y0, s.c3.AB
 
-D_M, H_M, PESO = 61.0, 197.0, 1.1           # pie: el mayor valor posible
-E_MIN = 58.5 / 61.0                         # el pie más pequeño posible
-HOLG = 0.7                                  # holgura del pie en la base
+D_M, H_M, PESO = 62.4, 197.0, 1.1           # pie: el mayor valor posible (nominal 61,6)
+E_MIN, E_MAX = 0.985, D_M / 61.6            # molino más pequeño y más grande posibles, respecto al nominal
+HOLG = 0.6                                  # holgura del pie en la base
 PETG = "petg" in sys.argv                    # PETG: menos rígido → brazos más gruesos para apretar lo mismo
 T, RG = (2.1 if PETG else 1.8), 0.65        # grueso de los brazos; canto
-D_PINZA = 55.0                              # hueco libre de la pinza: menor que el cuerpo más fino (56) → siempre aprieta
+D_PINZA = 57.0                              # hueco libre de la pinza: menor que el cuerpo más fino (58,4) → siempre aprieta
 BOCA = 66.0                                 # media apertura delantera (°)
 TOPE, LABIO = 96.0, 7.0                     # altura de la pinza (desde la cama); borde de la base sobre el suelo
 SUELO, HUECO = 3.2, 18.0
 RI, RP = D_M / 2 + HOLG, D_PINZA / 2
 ZC = AB + RI                                # eje de la base, lo más pegado posible a la pared
-Z_L = AB + 0.5 + 1.25                       # apoyo trasero firme del cuerpo (el pie sobresale 1,25 del cuerpo y le quedan 0,5)
+Z_L = AB + 0.5 + 1.25                       # apoyo trasero firme del cuerpo (el pie sobresale 1,15 del cuerpo y le quedan 0,6)
 ZP = Z_L + RP                               # eje de la pinza en reposo
 H1, H2 = 38.0, 45.0                         # hasta H1 el hueco deja pasar el pie (también levantado); desde H2, pinza
 F0 = 150.0                                  # los brazos nacen en la cama hasta este ángulo (180 = pared) y luego suben a 45°
@@ -105,30 +105,31 @@ def pieza(con_brazos=True):
     return c3.recorta(c3.con_anclajes(esp - hueco_interior() + cuerpo, (-COL, COL)))
 
 
-PERFIL = [(0, 0), (27.6, 0), (30.5, 3), (30.5, 17.5), (28.8, 25), (28.8, 58), (28.0, 60), (28.0, 62.5), (29.3, 63), (29.3, 166.5),
-          (24.7, 167), (24.7, 172), (29.6, 172.5), (33, 192), (33, 196), (0, 196)]        # silueta de las fotos, escalada por la tapa Ø66
+RC = 29.65                                  # radio nominal del cuerpo
+PERFIL = [(0, 0), (28.0, 0), (30.8, 3), (30.8, 17.5), (29.0, 25), (29.0, 58), (28.3, 60), (28.3, 62.5), (RC, 63), (RC, 166.5),
+          (25, 167), (25, 172), (30, 172.5), (33, 192), (33, 196), (0, 196)]        # silueta escalada con el vaso Ø58
 
 
 def molino(e=1.0):
-    return c1.revolver_y([(x * e, y) for x, y in PERFIL], 0, Y0 + SUELO + .05, Z_L + 29.3 * e)      # apoyado atrás
+    return c1.revolver_y([(x * e, y) for x, y in PERFIL], 0, Y0 + SUELO + .05, Z_L + RC * e)      # apoyado atrás
 
 
 def atrezo():
     """Molino con mango, solo para el render."""
     y = Y0 + SUELO; m = molino()
-    cil = lambda r0, r1, h, x, y0: Manifold.cylinder(h, r0, r1, 64).rotate([-90, 0, 0]).translate([x, y0, Z_L + 29.3])
+    cil = lambda r0, r1, h, x, y0: Manifold.cylinder(h, r0, r1, 64).rotate([-90, 0, 0]).translate([x, y0, Z_L + RC])
     corte = lambda a, b: Manifold.cube([200, b - a, 200]).translate([-100, y + a, -60])
-    varilla = c3.capsula((-12, y + 203, Z_L + 29.3), (128, y + 203, Z_L + 29.3), 3.6)
+    varilla = c3.capsula((-12, y + 203, Z_L + RC), (128, y + 203, Z_L + RC), 3.6)
     manga = m ^ corte(63, 166.7)
     return (m - corte(62.8, 166.9)) + cil(9, 9, 9, 0, y + 193) + varilla + cil(3.5, 3.5, 24, 126, y + 192), manga + cil(11, 20, 26, 126, y + 215) + cil(20, 20, 6, 126, y + 240.9)
 
 
-s.SEG["M_molino_m01"] = (lambda: (pieza(), molino(.93)), (-COL, COL), 0.0, 20.0, 4.8, s.Y_D - Y0)
+s.SEG["M_molino_m01"] = (lambda: (pieza(), molino(.925)), (-COL, COL), 0.0, 20.0, 4.8, s.Y_D - Y0)
 if PETG: D = D / "petg"                      # sus STL van aparte: petg/stl/
 s.D = D
 
 
-def abierta(b, rb=29.4):
+def abierta(b, rb=RC + .1):
     """Solo para el render: los brazos flexionados alrededor de un cuerpo de radio rb."""
     def f(v):
         v = np.array(v); x, y, z = v.T; h = y - Y0; g = np.degrees(np.arctan2(np.abs(x), z - ZP)); r = np.hypot(x, z - ZP)
@@ -154,14 +155,14 @@ if __name__ == "__main__":
     print(s.revisa("M_molino_m01"))
     b, l, _ = s.construye("M_molino_m01"); p = b + l; rig = pieza(False); SUBE = LABIO + 1
     bajo = Manifold.cube([200, H1 - 1, 300]).translate([-100, Y0, -50])
-    for e in (1.0, E_MIN):
+    for e in (E_MAX, 1.0, E_MIN):
         m = molino(e).translate([0, 0, .25]); v = lambda q, dy, dz: (m.translate([0, dy, dz]) ^ q).volume()
         zs = np.arange(0, 80, 2.); ys = np.arange(0, SUBE + .1, 1.)
-        print(f"pie Ø{61*e:.1f}: choque con lo rígido al entrar levantado {SUBE:.0f} mm y bajar", round(max([v(rig, SUBE, z) for z in zs] + [v(rig, y, 0) for y in ys]), 2),
+        print(f"pie Ø{61.6*e:.1f}: choque con lo rígido al entrar levantado {SUBE:.0f} mm y bajar", round(max([v(rig, SUBE, z) for z in zs] + [v(rig, y, 0) for y in ys]), 2),
               "· pie contra toda la pieza", round(max([v(p ^ bajo, SUBE, z) for z in zs] + [v(p ^ bajo, y, 0) for y in ys]), 2),
-              "· sin levantar, el borde lo frena", round(max(v(rig, 0, z) for z in zs)), "\n   pinza:", pinza(58.6 * e))
+              "· sin levantar, el borde lo frena", round(max(v(rig, 0, z) for z in zs)), "\n   pinza:", pinza(2 * RC * e))
     F = PESO * 9.81; W = 10 * 3.5 ** 2 / 6; br = 3.15 - Y0
-    for n, M in (("en reposo", F * ZC), ("al sacarlo de un tirón", F * ZC + pinza(58.6)["saca_N"] * 75)):
+    for n, M in (("en reposo", F * ZC), ("al sacarlo de un tirón", F * ZC + pinza(2 * RC * E_MAX)["saca_N"] * 75)):
         print(f"{n}: {M/br/2:.0f} N por uña, {M/br/2*4/W:.1f} MPa entre capas")
     m, negro = atrezo()
     for n, q in (("cuerpo", b), ("abierta", abierta(b)), ("lengua", l), ("molino", m), ("negro", negro)): cu.a_tri(q.transform(cu.A_IMPRESION)).export(D / f"stl/uso/{n}.stl")
