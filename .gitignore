@@ -1,3 +1,6 @@
 __pycache__/
 *.blend1
 meseta-v3/stl/*_uso.stl
+linea-barra/stl/uso/
+linea-barra/gcode/*-laminado.3mf
+linea-barra/gcode/Estrato-x4-*
