@@ -63,7 +63,8 @@ def frentes_ranura():
     return [CASCO + k * PASO for k in range(RANURAS)]
 
 
-def pieza():
+def pieza(ligera=False):
+    """ligera: ventanas en el piso (las tarjetas apoyan en las costillas); mismas paredes, menos plástico."""
     xe = ANCHO_IN / 2 + CASCO
     planta = box(-xe - ALA, -FRENTE, xe + ALA, LARGO - FRENTE).buffer(-10).buffer(10, quad_segs=16)
     hoyos = [(s * (xe + ALA / 2 + 1), y) for s in (-1, 1) for y in (4.0, LARGO - FRENTE - 14)]
@@ -86,6 +87,11 @@ def pieza():
     q = m3.Manifold.batch_boolean(partes, m3.OpType.Add)
     for h in hoyos:                                      # tornillo de cabeza plana hasta 4 mm
         q -= prisma(Point(h).buffer(2.25, 24), 9).translate((0, 0, -1))
+    if ligera:
+        for y in ys:
+            for x in (-20, 20):
+                v = box(x - 16, y + 3.5, x + 16, y + HUECO / COS - 3.5).buffer(-3).buffer(3)
+                q -= prisma(v, 9).translate((0, 0, -1))
     me = q.to_mesh()
     return trimesh.Trimesh(np.array(me.vert_properties)[:, :3], np.array(me.tri_verts), process=False)
 
@@ -113,6 +119,8 @@ def comprobar(p):
 
 
 if __name__ == "__main__":
-    t = pieza(); t.apply_translation((0, 0, -t.bounds[0][2]))
-    comprobar(t); print(t.extents.round(1), f"{t.volume/1000:.1f} cm³")
-    t.export(Path(__file__).parent / "stl" / "tarjetero_caja.stl")
+    for nombre, ligera, base in (("tarjetero_caja", False, 1.4), ("tarjetero_caja_ligera", True, 1.12)):
+        BASE = base                                      # ligera: 4 capas en vez de 5
+        t = pieza(ligera); t.apply_translation((0, 0, -t.bounds[0][2]))
+        print(nombre, t.extents.round(1), f"{t.volume/1000:.1f} cm³"); comprobar(t)
+        t.export(Path(__file__).parent / "stl" / f"{nombre}.stl")
