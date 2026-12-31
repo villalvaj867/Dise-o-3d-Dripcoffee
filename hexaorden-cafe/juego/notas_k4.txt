@@ -1,0 +1,9 @@
+# Qué cambió
+Forma nueva: sobre con solapa y nueve surcos
+Misma función que la K3: recostado 9°, 40 mm útiles
+Seguro integrado y dos anclajes, sin cambios
+Perfil PLA de la K3, sin cambios
+# Qué vigilar
+Primeras capas del seguro, en el centro del pie
+La solapa, desde los 130 mm: crece a 45°
+Soporte solo detrás, bajo las uñas de arriba

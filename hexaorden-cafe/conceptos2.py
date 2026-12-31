@@ -193,7 +193,7 @@ def revisar_impresion(m, paso=0.4):
             nuevo = cs - apoyo
             voladizo += nuevo.area() * 1.0
             for pieza in cs.decompose():
-                if (pieza ^ prev).area() < 0.01:
+                if pieza.area() > 0.05 and (pieza ^ prev).area() < 0.01:   # < 0,05 mm² son astillas de la malla, no se imprimen
                     islas += 1
         prev = cs
     return round(voladizo, 1), islas

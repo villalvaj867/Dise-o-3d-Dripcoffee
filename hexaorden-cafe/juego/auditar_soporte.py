@@ -9,7 +9,7 @@ D = Path(__file__).parent; C21 = 21.650635
 # sin argumentos: las 4 placas; con  guion.sh archivo.gcode salida.png : una sola placa
 txt = (D / (sys.argv[1] if len(sys.argv) > 1 else "construir.sh")).read_text()
 gs = [Path(sys.argv[2])] if len(sys.argv) > 1 else [next((D / "gcode").glob(f"HexaOrden-Placa{i}-*.gcode")) for i in (1, 2, 3, 4)]
-ANC = {"E": (-C21, C21), "F": (-2*C21, 0, 2*C21), "G": (-C21, C21), "H": (-2*C21, 0, 2*C21), "I": (-C21, C21), "K2": (0,), "K3": (-C21, C21), "J1": (0,), "J2": (0,), "J3": (-C21, C21)}
+ANC = {"E": (-C21, C21), "F": (-2*C21, 0, 2*C21), "G": (-C21, C21), "H": (-2*C21, 0, 2*C21), "I": (-C21, C21), "K2": (0,), "K3": (-C21, C21), "K4": (-C21, C21), "J1": (0,), "J2": (0,), "J3": (-C21, C21)}
 piezas = re.findall(r"([A-Z]\d?_[a-z_]+)@([\d.]+),([\d.]+)#(\d)", txt)
 fig, axs = plt.subplots(1, len(gs), figsize=(20, 5.6) if len(gs) > 1 else (9, 9), dpi=110, squeeze=False, facecolor="#F2F2F0"); mal = 0
 for ip, ax in enumerate(axs[0], 1):

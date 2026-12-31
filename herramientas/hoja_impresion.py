@@ -2,7 +2,8 @@
 
 Uso:
   python3 herramientas/hoja_impresion.py nuevo.gcode salida.png --titulo "..." \
-      [--ref anterior.gcode] [--notas notas.txt]
+      [--ref anterior.gcode] [--notas notas.txt] [--lateral X]
+  --lateral X: en vez del corte radial (piezas redondas), corte de lado por x = X de la cama, con todas las trayectorias.
 
 Paneles:
   1. Bandeja (vista superior): huella de las piezas, primera capa, línea de purga y límite de 28 mm.
@@ -90,11 +91,58 @@ def dibujar_corte(ax, pts, xc, color, xlim, zlim, ancho=0.44):
     ax.tick_params(colors=PIEDRA, labelsize=7)
 
 
+def paneles_radial(fig, a, pts, xc, hdr, rpts, rxc, rhdr):
+    zmax = max(p[1] for p in pts)
+    rmax = max(p[0] - xc for p in pts)
+    ax2 = fig.add_axes([0.43, 0.47, 0.25, 0.38])
+    dibujar_corte(ax2, pts, xc, TINTA, (0, rmax + 2), (0, zmax + 1))
+    ax2.set_title("Corte de la pared exterior · pieza principal · recuadro = zoom", fontsize=10, color=PIEDRA, loc="left")
+    ax2.set_xlabel("radio (mm)", fontsize=8, color=PIEDRA); ax2.set_ylabel("altura (mm)", fontsize=8, color=PIEDRA)
+    # zona de zoom: tramo inclinado a media altura
+    zz = zmax * 0.55
+    cerca = [p for p in pts if abs(p[1] - zz) < 0.3 and p[0] > xc]
+    rz = max(p[0] for p in cerca) - xc if cerca else rmax / 2
+    zx, zy = (rz - 2.0, rz + 2.0), (zz - 2.0, zz + 2.0)
+    ax2.add_patch(Rectangle((zx[0], zy[0]), 4, 4, fc="none", ec=LATON, lw=1.5))
+
+    paneles = [(pts, xc, f"Nueva · {hdr.get('layer_height','?')} mm")]
+    if a.ref:
+        paneles.insert(0, (rpts, rxc, f"Antes · {rhdr.get('layer_height','?')} mm"))
+    for i, (P, cx, tit) in enumerate(paneles):
+        w = 0.25 / len(paneles)
+        axz = fig.add_axes([0.43 + i * (w + 0.01), 0.07, w - 0.005, 0.33])
+        dibujar_corte(axz, P, cx, TINTA if "Nueva" in tit else "#8C8C88", zx, zy)
+        axz.set_title(f"Zoom · {tit}", fontsize=9, color=PIEDRA, loc="left")
+
+
+def paneles_lateral(fig, segs, X, ancho=0.44):
+    """Perfil de lado (y de la cama, altura) por x = X: pared exterior en tinta, resto en gris, soporte en rojo."""
+    P = []
+    for x0, y0, x1, y1, z, t, c, h in segs:
+        if (x0 - X) * (x1 - X) > 0 or x0 == x1 or max(y0, y1) < 10:          # fuera la purga
+            continue
+        P.append((y0 + (X - x0) / (x1 - x0) * (y1 - y0), z, h, ROJO if "upport" in t else TINTA if t in ("Outer wall", "Overhang wall") else "#A9A9A5"))
+    ys, zs = np.array([p[0] for p in P]), np.array([p[1] for p in P])
+    ax = fig.add_axes([0.42, 0.07, 0.13, 0.78]); ax2 = fig.add_axes([0.575, 0.07, 0.115, 0.78])
+    z0, an, al = 24.0, 9.0, 24.0                                     # zoom: la pared de delante entre 24 y 48 mm de altura
+    y0 = min(p[0] for p in P if p[3] == TINTA and z0 < p[1] < z0 + al) - 1.5
+    for q, (yl, zl) in ((ax, ((ys.min() - 3, ys.max() + 3), (0, zs.max() + 2))), (ax2, ((y0, y0 + an), (z0, z0 + al)))):
+        for y, z, h, col in P:
+            if yl[0] <= y <= yl[1] and zl[0] <= z <= zl[1]:
+                q.add_patch(Rectangle((y - ancho / 2, z - h), ancho, h, fc=col, ec="none"))
+        q.set_xlim(*yl); q.set_ylim(*zl); q.set_aspect("equal"); q.set_facecolor("white"); q.tick_params(colors=PIEDRA, labelsize=7)
+        for s in q.spines.values():
+            s.set_color("#D6D6D2")
+    ax.add_patch(Rectangle((y0, z0), an, al, fc="none", ec=LATON, lw=1.5))
+    ax.set_title(f"Corte de lado (x = {X:.0f})", fontsize=10, color=PIEDRA, loc="left")
+    ax2.set_title("Zoom del recuadro", fontsize=9, color=PIEDRA, loc="left")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("gcode"); ap.add_argument("salida")
     ap.add_argument("--titulo", default="Hoja de impresión")
-    ap.add_argument("--ref"); ap.add_argument("--notas")
+    ap.add_argument("--ref"); ap.add_argument("--notas"); ap.add_argument("--lateral", type=float)
     a = ap.parse_args()
 
     segs, alto, hdr = leer(a.gcode)
@@ -126,27 +174,10 @@ def main():
     ax.set_title("Bandeja · negro = primera capa, gris = resto", fontsize=10, color=PIEDRA, loc="left")
 
     # 2. Corte lateral
-    zmax = max(p[1] for p in pts)
-    rmax = max(p[0] - xc for p in pts)
-    ax2 = fig.add_axes([0.43, 0.47, 0.25, 0.38])
-    dibujar_corte(ax2, pts, xc, TINTA, (0, rmax + 2), (0, zmax + 1))
-    ax2.set_title("Corte de la pared exterior · pieza principal · recuadro = zoom", fontsize=10, color=PIEDRA, loc="left")
-    ax2.set_xlabel("radio (mm)", fontsize=8, color=PIEDRA); ax2.set_ylabel("altura (mm)", fontsize=8, color=PIEDRA)
-    # zona de zoom: tramo inclinado a media altura
-    zz = zmax * 0.55
-    cerca = [p for p in pts if abs(p[1] - zz) < 0.3 and p[0] > xc]
-    rz = max(p[0] for p in cerca) - xc if cerca else rmax / 2
-    zx, zy = (rz - 2.0, rz + 2.0), (zz - 2.0, zz + 2.0)
-    ax2.add_patch(Rectangle((zx[0], zy[0]), 4, 4, fc="none", ec=LATON, lw=1.5))
-
-    paneles = [(pts, xc, f"Nueva · {hdr.get('layer_height','?')} mm")]
-    if a.ref:
-        paneles.insert(0, (rpts, rxc, f"Antes · {rhdr.get('layer_height','?')} mm"))
-    for i, (P, cx, tit) in enumerate(paneles):
-        w = 0.25 / len(paneles)
-        axz = fig.add_axes([0.43 + i * (w + 0.01), 0.07, w - 0.005, 0.33])
-        dibujar_corte(axz, P, cx, TINTA if "Nueva" in tit else "#8C8C88", zx, zy)
-        axz.set_title(f"Zoom · {tit}", fontsize=9, color=PIEDRA, loc="left")
+    if a.lateral is not None:
+        paneles_lateral(fig, segs, a.lateral)
+    else:
+        paneles_radial(fig, a, pts, xc, hdr, *((rpts, rxc, rhdr) if a.ref else (None,) * 3))
 
     # 3. Datos y notas
     ax3 = fig.add_axes([0.71, 0.07, 0.27, 0.78]); ax3.axis("off")
