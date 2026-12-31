@@ -48,6 +48,14 @@
       "material": "PETG (supuesto: el del perfil)",
       "resultado": "perfecto",
       "notas": "Según el usuario, perfectos. Fecha aproximada."
+    },
+    {
+      "fecha": "2026-12-30",
+      "pieza": "K2 · filtros V60 cubiertos HexaOrden (PLA)",
+      "gcode": "hexaorden-cafe/juego/gcode/HexaOrden-Balanza-ganchos-filtros-SEGURO-PLA-CC2.gcode",
+      "material": "PLA (supuesto: el del perfil)",
+      "resultado": "mal",
+      "notas": "Según el usuario (2026-12-31): se imprimió mal, los filtros se caen al frente y caben muy pocos. Sin foto ni detalle del defecto. La sustituye la K3 (juego/filtros_k3.py). Fecha aproximada."
     }
   ]
 }
