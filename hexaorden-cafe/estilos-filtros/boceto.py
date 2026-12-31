@@ -46,7 +46,7 @@ def lineas(dn, dz):
         E |= (N * sh(N)).sum(-1) < dn; s2 = (np.abs(Z + np.roll(Z, -2, ax) - 2 * sh(Z)) > dz) | (ID != sh(ID)); sil |= s2
     return E | sil, sil
 E, sil = lineas(.93, 2.2); E[[0, -1]] = 0; E[:, [0, -1]] = 0; sil[[0, -1]] = 0; sil[:, [0, -1]] = 0
-rng = np.random.default_rng(ord(k)); yy, xx = np.mgrid[0:H, 0:W].astype(float)
+rng = np.random.default_rng(sum(map(ord, k))); yy, xx = np.mgrid[0:H, 0:W].astype(float)
 def pulso(m, amp, esc, gr):
     dx, dy = (nd.zoom(rng.normal(0, 1, (H // esc + 3, W // esc + 3)), esc, order=3)[:H, :W] * amp for _ in range(2))
     g = nd.gaussian_filter(m.astype(float), gr); return nd.map_coordinates(g / max(g.max(), 1e-6), [yy + dy, xx + dx], order=1)
