@@ -1,0 +1,11 @@
+# Que cambia
+Solo el filamento: PETG HF de Bambu Lab, misma pieza
+Perfil de fabrica Elegoo PETG HF para tu impresora
+Caudal 18 mm3/s (tu PETG probado: 6)
+245 C, cama 70 C
+Tiempo minimo por capa: 8 s, igual que tu PETG
+# Que vigilar
+Filamento seco: 65 C, 8 h
+Hilos o pared opaca y rugosa: esta humedo
+Pared floja: bajar la velocidad al 80 %
+Primera capa y esquinas pegadas
