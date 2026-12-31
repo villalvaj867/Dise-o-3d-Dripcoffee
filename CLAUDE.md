@@ -57,6 +57,7 @@ Accesorios para empaquetar pedidos y guardar productos; el usuario va dando los 
 - **Cajonera para el librero oscuro** (`empaque/cajonera-librero/`, **frente A listones elegido 2026-12-25**, PLA en la carpeta de bodega; sin imprimir): 100 % impresa, sin cortar láminas; 2 columnas × 3 filas = 6 cajones cuyos frentes tapan el 95 % del cuadro de 420 × 410. Cajón (x6) 207,5 × 131,5 de frente, cuerpo 201 × 229, espiral con pasada 0,5, fondo 3 capas, frente de listones cada 15 mm y pestaña de lado a lado a 43°; centro (x2, apilados) en I hueca de 136,5; rieles (x4) atornillados o con cinta, ala a 137,5 y 273 mm del piso. Necesita fondo ≥ 240 (sin medir). Montaje comprobado en 3D: 0 choques.
   - Ondas de pared de paso ancho (38 mm): igual de rápido que liso; con paso 12,5 eran 2 h 18 (la boquilla frena en cada curva).
   - `cajonera.py` + `frentes.py` → `stl/`; `construir.sh` (`cajon` = solo relamina el cajón) → `gcode/` 1-Cajon (PLA 1 h 38, 104,6 g · PETG 3 h 58, 106,3 g), 2-Centro (52 min, 41,6 g · 1 h 38, 42,3 g), 3-Rieles x4 (1 h 01, 52,6 g · 2 h 10, 53,5 g). Cuadro completo: **PLA 12 h 31, 763 g**; PETG 29 h 11, 776 g. `vista.sh` → `vista_cajonera.png`; hoja `hoja_impresion_cajon.png`.
+  - **PETG normal rápido** (2026-12-31, sin imprimir): `herramientas/laminar_petg_rapido.sh` (15 mm³/s, 255 °C; `CAPA_MIN=6` solo en el centro) → `gcode/*-PETG-RAPIDO-CC2`: cajón 1 h 59, centro 1 h 15, rieles 1 h 09; completa **15 h 34, 776 g**. Hoja `hoja_impresion_cajon_petg_rapido.png`. En la carpeta de bodega sigue la de PLA hasta que el usuario diga.
   - Descartados: frente ondulado con uñero al centro (no gustó), B curvo liso y C dunas (`opciones_frente.png`). Pendiente: cubrecantos para las tablas gastadas (falta el grosor de tabla).
 
 ## Proyectos en pausa
@@ -90,6 +91,8 @@ Los puntos 2 y 3 se dicen **directamente en el mensaje del chat**, no en un arch
 - `herramientas/extraer_3mf.py proyecto.3mf carpeta [filtro]` — saca las mallas de un 3MF a STL sin tocar vértices.
 - `herramientas/perfil_fabrica.py proyecto.3mf --proceso "..." --filamento "..."` — pone presets DE FÁBRICA de ElegooSlicer (herencia resuelta) sobre el perfil del proyecto; para materiales sin perfil probado (p. ej. PLA).
 - `herramientas/proyecto_3mf.py ref.3mf salida.3mf --placa ... pieza.stl@x,y ...` — proyecto ElegooSlicer de una placa con el perfil de un 3MF probado (`--ajuste clave=valor` para cambios mínimos).
+
+- `herramientas/laminar_petg_hf.sh` y `herramientas/laminar_petg_rapido.sh proyecto-PETG-CC2.3mf ...` — versión rápida en PETG HF / PETG normal de un proyecto ya hecho (piezas de uso interno).
 
 ## Herramientas (entorno cloud)
 `pip install -r requirements.txt` · `apt-get install -y openscad xvfb`

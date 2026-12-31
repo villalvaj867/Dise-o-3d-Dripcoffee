@@ -1,0 +1,11 @@
+# Que cambia
+Solo el ajuste: la pieza es la misma
+15 mm3/s (antes 6) y 255 C (antes 230)
+Imprimir 6 iguales, uno por cama
+# Que vigilar
+Filamento seco: 65 C, 6-8 h
+Ocupa casi toda la cama: despejar los bordes
+Esquinas del fondo: que no se levanten
+Huecos o clics del extrusor: velocidad al 80 %
+Ultimos 11 mm: el frente se inclina
+No pausar: en espiral la pausa deja marca
