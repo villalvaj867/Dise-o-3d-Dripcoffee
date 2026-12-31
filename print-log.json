@@ -32,6 +32,14 @@
       "material": "PETG Bambu Lab Basic negro",
       "resultado": "perfecto",
       "notas": "Punta sin chaflán: sin gotas ni pelillos. Pendiente: probar la UFO en un gotero UFO real."
+    },
+    {
+      "fecha": "2026-12-31",
+      "pieza": "Tarjetero de postales (peine)",
+      "gcode": "empaque/tarjetero/gcode/Tarjetero-PLA-CC2.gcode",
+      "material": "sin confirmar (aprobado en PLA)",
+      "resultado": "no sirve en uso",
+      "notas": "Fecha = la del reporte. Las tarjetas quedan muy expuestas y se caen al toparlo cuando se empaca rápido; el soporte se mueve. Reemplazo: empaque/tarjetero-caja."
     }
   ]
 }
