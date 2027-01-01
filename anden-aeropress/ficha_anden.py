@@ -6,7 +6,7 @@ D = Path(__file__).parent; sys.path.insert(0, str(D.parent / "meseta-v3"))
 import ficha_meseta as f
 f.TEXTO = {"marca": "dripcoffee", "nombre": "Andén",
            "beneficio": "Cada pieza de la AeroPress\nescurre y espera en su sitio.",
-           "datos": [("COMPATIBLE CON", "AeroPress Original y Clear"), ("MEDIDAS", "244 × 148 × 62 mm"),
+           "datos": [("COMPATIBLE CON", "AeroPress Original y Clear"), ("MEDIDAS", "244 × 148 × 57 mm"),
                      ("PIEZAS", "Cuerpo, bandeja, vaso y tapa"), ("MATERIAL", "PETG")],
            "cta": "Pregúntanos por el Andén"}
 Image.open(D / "render/ficha_base.png").crop((110, 150, 1150, 1450)).save(D / "render/ficha_recorte.png")

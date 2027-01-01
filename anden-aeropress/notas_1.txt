@@ -1,15 +1,15 @@
 # Que es
-Cuerpo del Anden v2, impreso BOCA ABAJO
+Cuerpo del Anden v2.1, impreso BOCA ABAJO
 La cubierta vista queda con la textura de la cama
-PETG de la Meseta: capa 0,12, 230 C
-Sin soportes
-# Que cambio frente a la v1
-244 x 148 x 62: el embolo tiene su propio aro
-Aros de 79 con embocadura a 45 grados
-Ranura para tapas de hasta 25,4 mm
-Tirador de 15,5 mm y topes en las esquinas
+PETG de la Meseta: capa 0,12, 230 C, sin soportes
+# Que cambio frente a la v2
+Palabras guia grabadas: CAMARA, EMBOLO, TAPA, PALETA
+Viajes rectos por dentro: antes seguian los listones
+Pared 1,26 con costillas ocultas (antes 1,68 lisa)
+Alto 57 (antes 62); borde inferior de 2,5 mm
+Aros mas al centro: todo gotea dentro de la bandeja
 # Que vigilar
 Primera capa: es la cara que ve el cliente
 Placa lavada con jabon, sin huellas
-Esquinas: pieza ancha, que no se levanten
+Listones: que no se marquen las costillas por fuera
 Dejar enfriar antes de despegar

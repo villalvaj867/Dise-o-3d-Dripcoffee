@@ -1,10 +1,10 @@
 # Que es
 Bandeja, vaso de filtros y tapa
 Mismo perfil que el cuerpo, sin soportes
-# Que cambio frente a la v1
-Fondo de bandeja macizo, 14 capas
-Vaso de 46 de alto: 42,5 mm de filtros
-Planchado solo en la tapa
+# Que cambio frente a la v2
+Grabado: FILTROS (fondo del vaso) y CUCHARA (tapa)
+Bandeja 1,28 con canales (antes 1,68 lisa)
+Primera capa a 30 mm/s: cara oculta (antes 15)
 # Que vigilar
-La bandeja es larga: esquinas pegadas
+Primera capa de la bandeja: esquinas pegadas
 Echarle agua y dejarla sobre papel 1 h
