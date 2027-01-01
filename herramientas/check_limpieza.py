@@ -1,14 +1,23 @@
-# Uso: python check_limpieza.py pieza.stl [radio_bola_mm=2.0]
+# Uso: python check_limpieza.py pieza.stl [radio_bola_mm=2.0] [paso_mm=0.4]   (piezas de más de ~150 mm: paso 0.5)
 """Busca zonas vacias de la pieza donde no entra un cepillo/dedo: espacio vacio que
 una bola de radio RB no alcanza desde fuera (apertura morfologica del vacio)."""
-import sys, numpy as np, trimesh
+import sys, numpy as np, trimesh, manifold3d as m3
+from PIL import Image, ImageDraw
 from scipy import ndimage
-f = sys.argv[1]; RB = float(sys.argv[2]) if len(sys.argv) > 2 else 2.0; P = 0.4
+f = sys.argv[1]; RB = float(sys.argv[2]) if len(sys.argv) > 2 else 2.0; P = float(sys.argv[3]) if len(sys.argv) > 3 else 0.4
 t = trimesh.load(f)
-vg = t.voxelized(P).fill()
-pad = int(4 / P)
-inside = np.pad(vg.matrix, pad)
-lo = vg.translation - pad * P
+# Vóxeles por cortes horizontales rellenos: memoria proporcional a la pieza (trimesh.voxelized agotaba la memoria en piezas grandes)
+m = m3.Manifold(m3.Mesh(np.asarray(t.vertices, np.float32), np.asarray(t.faces, np.uint32))); assert m.volume() > 0, "la malla no es un sólido válido"
+pad = int(4 / P); lo = t.bounds[0] - pad * P; nx, ny, nz = np.ceil(t.extents / P).astype(int) + 2 * pad + 1
+inside = np.zeros((nx, ny, nz), bool); tam = (int(nx), int(ny))
+for k in range(nz):
+    capa = np.zeros((ny, nx), bool); borde = Image.new("1", tam); db = ImageDraw.Draw(borde)
+    for f_z in (.5, .02, .98):
+        for pol in m.slice(lo[2] + (k + f_z) * P).to_polygons():
+            q = (np.asarray(pol) - lo[:2]) / P - .5
+            if f_z == .5: im = Image.new("1", tam); ImageDraw.Draw(im).polygon([tuple(v) for v in q], fill=1); capa ^= np.asarray(im)
+            for d in ((-.3, -.3), (.3, -.3), (-.3, .3), (.3, .3)): pts = [tuple(v) for v in q + d]; db.line(pts + pts[:1], fill=1)
+    inside[:, :, k] = (capa | np.asarray(borde)).T          # todo vóxel que toca la superficie cuenta como sólido (criterio conservador)
 empty = ~inside
 r = int(round(RB / P)); zz, yy, xx = np.ogrid[-r:r+1, -r:r+1, -r:r+1]
 ball = xx**2 + yy**2 + zz**2 <= r * r

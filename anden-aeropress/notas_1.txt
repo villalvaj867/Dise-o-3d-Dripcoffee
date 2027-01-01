@@ -1,10 +1,15 @@
 # Que es
-Cuerpo del Anden, impreso BOCA ABAJO
+Cuerpo del Anden v2, impreso BOCA ABAJO
 La cubierta vista queda con la textura de la cama
-Perfil de la Orbita: capa 0,20, 230 C
+PETG de la Meseta: capa 0,12, 230 C
 Sin soportes
+# Que cambio frente a la v1
+244 x 148 x 62: el embolo tiene su propio aro
+Aros de 79 con embocadura a 45 grados
+Ranura para tapas de hasta 25,4 mm
+Tirador de 15,5 mm y topes en las esquinas
 # Que vigilar
 Primera capa: es la cara que ve el cliente
 Placa lavada con jabon, sin huellas
+Esquinas: pieza ancha, que no se levanten
 Dejar enfriar antes de despegar
-PETG seco: 65 C, 6-8 h

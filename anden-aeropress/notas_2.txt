@@ -1,7 +1,10 @@
 # Que es
 Bandeja, vaso de filtros y tapa
 Mismo perfil que el cuerpo, sin soportes
+# Que cambio frente a la v1
+Fondo de bandeja macizo, 14 capas
+Vaso de 46 de alto: 42,5 mm de filtros
+Planchado solo en la tapa
 # Que vigilar
-La bandeja llega a 5 mm del borde de la cama
-Fondo de la bandeja: sin huecos, guarda agua
-PETG seco: 65 C, 6-8 h
+La bandeja es larga: esquinas pegadas
+Echarle agua y dejarla sobre papel 1 h
