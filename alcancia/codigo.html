@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alcancía Primos · código</title>
+<style>
+:root{--t:#1b1c1f;--s:#63625d;--f:#f0efeb;--c:#fff;--n:#d9430f;--l:#d8d6cf}
+@media(prefers-color-scheme:dark){:root{--t:#f0efeb;--s:#a5a39b;--f:#161719;--c:#212226;--n:#ff7a45;--l:#3a3b40}}
+*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:17px/1.5 system-ui,sans-serif;padding:32px 20px}
+main{max-width:680px;margin:auto}h1{font-size:30px;line-height:1.15;margin:0 0 8px}p{margin:0 0 16px;color:var(--s)}
+section{background:var(--c);border-radius:16px;padding:22px;margin:20px 0}h2{font-size:19px;margin:0 0 6px}
+label{display:block;font-size:14px;color:var(--s)}input{width:100%;font:600 22px system-ui;padding:9px 11px;border:1px solid var(--l);border-radius:9px;background:transparent;color:var(--t);font-variant-numeric:tabular-nums}
+input:focus{outline:3px solid var(--n);outline-offset:1px}.g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.r{border-top:3px solid var(--n);padding-top:8px}.r b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.r span{font-size:13px;color:var(--s)}
+output{display:block;font-size:19px;font-weight:600;margin-top:10px}@media(max-width:460px){.g{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><main>
+<h1>Alcancía Primos</h1><p>Cada vuelta de la corona mueve 96 dientes. La llave solo entra cuando los cuatro engranajes marcan 0 a la vez, una vez cada 19 705 vueltas.</p>
+<section><h2>1. Elegir cuándo se abre</h2><p>Antes de atornillar el puente, pon cada engranaje con este número frente a su aguja.</p>
+<label for="v">Vueltas hasta abrir (8 monedas por vuelta si llenas todos los bolsillos)</label><input id="v" type="number" min="1" max="19705" step="1" value="250" inputmode="numeric">
+<div class="g" id="p"></div><output id="m"></output></section>
+<section><h2>2. Cuánto falta</h2><p>Lee el número que señala cada aguja y cuenta los dientes entre marcas: hay una cada 5.</p>
+<div class="g" id="l"></div><output id="q" aria-live="polite"></output></section>
+</main><script>
+const Z=[[43,"arriba"],[37,"derecha"],[41,"abajo"],[29,"izquierda"]],N=43*37*41*29,$=i=>document.getElementById(i),f=x=>x.toLocaleString("es-EC",{maximumFractionDigits:1});
+function resta(k){let r=0,m=1;Z.forEach(([z],i)=>{while(r%z!==k[i])r+=m;m*=z});return r}
+function meta(){const v=Math.floor(+$("v").value);if(!(v>=1&&v<=19705)){$("p").innerHTML="";$("m").textContent="Escribe un número entre 1 y 19705.";return}
+$("p").innerHTML=Z.map(([z,d])=>`<div class="r"><b>${96*v%z}</b><span>${z} dientes, ${d}</span></div>`).join("");$("m").textContent=`Hasta ${f(v*8)} monedas antes de poder abrirla.`}
+function lee(){const k=Z.map((_,i)=>$("k"+i).value.trim());if(k.some((x,i)=>x===""||!Number.isInteger(+x)||+x<0||+x>=Z[i][0])){$("q").textContent="Completa los cuatro números (de 0 al número de dientes menos 1).";return}
+const r=resta(k.map(Number)),b=N-r;$("q").textContent=r===0?"Alineados: la llave entra ahora.":`Faltan ${f(r/96)} vueltas en el sentido de las flechas, o ${f(b/96)} al revés.`}
+$("l").innerHTML=Z.map(([z,d],i)=>`<div><label for="k${i}">${z} dientes, ${d}</label><input id="k${i}" type="number" min="0" max="${z-1}" value="${96*250%z}" inputmode="numeric"></div>`).join("");
+$("v").oninput=meta;Z.forEach((_,i)=>$("k"+i).oninput=lee);meta();lee();
+</script></body></html>
