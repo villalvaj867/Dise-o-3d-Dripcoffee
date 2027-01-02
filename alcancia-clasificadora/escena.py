@@ -1,8 +1,10 @@
 """Piezas en posición de uso para scripts/render_producto.py. Uso: python3 escena.py carpeta [--sin a,b] [--monedas] [--abierta]"""
-import sys
+import sys, os
 from clasificadora import *
-COL = {"caja": "#1B2F8F", "placa": "#F4EFE4", "rueda": "#FF5A0A", "bandeja": "#FFB400", "puente": "#1B2F8F", "trasera": "#F4EFE4", "cerrojo": "#FF5A0A", "paleta": "#E6336B",
-       "engranaje_43": "#E6336B", "engranaje_29": "#18A999", "engranaje_41": "#FFB400", "engranaje_37": "#18A999", "pinonL": "#18A999", "pinonR": "#E6336B", "manivela": "#1B2F8F", "tapon": "#FFB400", "tornillo": "#F4EFE4", "llave": "#18A999", "moneda": "#85878C"}
+AZ, NE, BL, NA = "#1B3FA8", "#17181B", "#F3F2EE", "#FF5A0A"                                     # los cuatro filamentos disponibles
+if os.environ.get("ESQUEMA", "A") == "B": AZ, NE = NE, AZ                                     # B: caja negra y bandeja azul
+COL = {"caja": AZ, "cerrojo": AZ, "llave": AZ, "pinonL": AZ, "pinonR": AZ, "engranaje_43": AZ, "placa": BL, "trasera": BL, "tornillo": BL, "paleta": BL, "tapon": BL,
+       "bandeja": NE, "puente": NE, "engranaje_37": NE, "engranaje_29": NE, "rueda": NA, "engranaje_41": NA, "manivela": NA, "moneda": "#85878C"}
 MET = {1: "#A8512A", 4: "#B8892B"}                                # 1 ctvo cobre, 1 dólar dorado; las demás, plata
 color = lambda n: MET.get(int(n[-1]), COL["moneda"]) if n.startswith("moneda") else COL.get(n) or COL[n.split("_")[0]]     # moneda_*_tipo
 zup = diestro

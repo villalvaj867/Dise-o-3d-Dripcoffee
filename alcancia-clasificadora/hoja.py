@@ -1,12 +1,12 @@
-"""Hoja de revisión de las 8 placas a partir de los G-code. Uso: python3 hoja.py → hoja_impresion_clasificadora.png"""
+"""Hoja de revisión de las 6 placas a partir de los G-code. Uso: python3 hoja.py → hoja_impresion_clasificadora.png"""
 import re, sys
 from pathlib import Path
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection
 D = Path(__file__).resolve().parent
-COL = {1: "#1B2F8F", 2: "#9A917C", 3: "#E0A000", 4: "#FF5A0A", 5: "#1B2F8F", 6: "#9A917C", 7: "#E6336B", 8: "#18A999"}
-PAP = {1: "azul", 2: "crema", 3: "amarillo", 4: "naranja", 5: "azul", 6: "crema", 7: "rosa", 8: "turquesa"}
+COL = {1: "#1B3FA8", 2: "#8D8A82", 3: "#17181B", 4: "#FF5A0A", 5: "#1B3FA8", 6: "#8D8A82"}
+PAP = {1: "azul", 2: "blanco", 3: "negro", 4: "naranja", 5: "azul", 6: "blanco"}
 
 
 def leer(f):
@@ -22,13 +22,13 @@ def leer(f):
     return s
 
 
-fig = plt.figure(figsize=(19, 11.2), facecolor="#F0EFEB"); fig.text(.03, .955, "Alcancía clasificadora · 8 placas en PLA rápido", fontsize=25, weight="bold", color="#1B1C1F")
+fig = plt.figure(figsize=(14.6, 11.2), facecolor="#F0EFEB"); fig.text(.03, .955, "Alcancía clasificadora · 6 placas en PLA rápido", fontsize=25, weight="bold", color="#1B1C1F")
 tot = 0; g = 0
 for i, f in enumerate(sorted((D / "gcode").glob("Clasificadora-*-PLA-CC2.gcode")), 1):
     t = f.read_text(errors="ignore"); tm = re.search(r"estimated printing time \(normal mode\) = (.*)", t)[1].strip(); gr = float(re.search(r"total filament used \[g\] = ([\d.]+)", t)[1])
     h, m_, s_ = (int((re.search(rf"(\d+){u}", tm) or [0, 0])[1]) for u in "hms"); tot += h * 60 + m_ + s_ / 60; g += gr
-    ax = fig.add_axes([.025 + .245 * ((i - 1) % 4), .50 - .455 * ((i - 1) // 4), .22, .375]); s = leer(f); n = max(c for c, *_ in s)
-    sel = {1: 330, 2: 9, 3: 60, 4: 12, 5: 12, 6: 14, 7: 12, 8: 12}[i]                       # una capa representativa sobre la primera
+    ax = fig.add_axes([.035 + .322 * ((i - 1) % 3), .50 - .455 * ((i - 1) // 3), .285, .375]); s = leer(f); n = max(c for c, *_ in s)
+    sel = {1: 330, 2: 9, 3: 16, 4: 12, 5: 12, 6: 14}[i]                       # una capa representativa sobre la primera
     ax.add_collection(LineCollection([q for c, q, _ in s if c == 1], colors="#D2D0C8", linewidths=.5))
     ax.add_collection(LineCollection([q for c, q, _ in s if c == sel], colors=COL[i], linewidths=.7))
     ax.axhspan(0, 6, color="#E5B9A8", alpha=.45, lw=0); ax.set_xlim(0, 256); ax.set_ylim(0, 256); ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([])
