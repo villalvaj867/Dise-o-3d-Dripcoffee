@@ -1,6 +1,6 @@
 # Andén v2.1 — estación de mesa para AeroPress
 
-Nombre propuesto, pendiente de aprobar. AeroPress es marca de AeroPress, Inc.; producto compatible, no oficial.
+**Aprobado como diseño final el 2027-01-02.** Guardado; por ahora no se vende: tarda 15 h 36 min en imprimirse. AeroPress es marca de AeroPress, Inc.; producto compatible, no oficial.
 
 ## Función
 - **Gesto**: después de enjuagar, cada pieza se deja en un sitio donde escurre; en la siguiente taza se toma con una mano, sin mover las demás.
