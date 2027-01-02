@@ -11,6 +11,8 @@ print("  aro-mástil", vol(ar[0], une(mas)), "· perilla-manguito", vol(ar[0], a
 for n, (d, a) in D4.items():
     b = d.bounding_box(); dist = [round(vol(d.translate([0, 0, -e]), a[0]), 1) for e in (0, .5)]
     print(f"  {n}: con el aro {dist[0]} (bajado 0,5 mm: {dist[1]}, > 0 = apoya) · con el mástil {vol(d, une(mas))} · con la jarra {vol(d, jar)} · aro-jarra {vol(une(a), jar)} · pie del dripper {b[2] - 95.2:.1f} mm sobre la jarra")
+co = rev([(0, 0)] + [(r, z) for z, r in VEC2] + [(0, VEC2[-1][0])]).translate([0, -BR, cara(KC) - apoyo_cono(VEC2)])
+print(f"  Vector sin base, límite ancho: con el aro {vol(co, ar[0])} (bajado 0,5 mm: {vol(co.translate([0, 0, -.5]), ar[0])}) · con el mástil {vol(co, une(mas))} · pie {co.bounding_box()[2] - 95.2:.1f} mm sobre la jarra")
 print("  giro del aro con la perilla aflojada ½ vuelta (1 mm):", [vol(ar[1].translate([0, 1, 0]).rotate([0, 0, g]), une(mas)) for g in (0, 45, 90)], "· manguito corrido 5 mm:", vol(ar[0].translate([0, 0, -5]), une(mas)))
 r_ = reductor().rotate([0, 180, 0]).translate([0, -BR, cara(KB) + 3]); print("  reductor en el aro", vol(r_, arb[0]), "· bajado 0,5 mm", vol(r_.translate([0, 0, -.5]), arb[0]), "(> 0 = apoya)")
 # interruptor y USB-C: un dedo de Ø12 y el enchufe de 12 × 7 deben entrar de lado

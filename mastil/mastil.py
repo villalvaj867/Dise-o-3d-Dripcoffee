@@ -153,6 +153,7 @@ def pantalla():
     for x in (29, 37): dig(x, y)
     seg(34.9, y, .8, .8); return une(q)
 VEC = [(0, 16.5), (6, 16.5), (6.5, 19), (17, 21), (27, 25), (33.9, 30), (33.95, 34.1), (69.05, 49.5), (70.6, 50.2)]        # cono del Vector sin base, medido en fotos: nervios Ø68 → Ø100, unos 23,5° por lado
+VEC2 = [(0, 16), (3, 16.1), (16.3, 19.5), (21.5, 22.3), (29.3, 26.6), (31.9, 29), (34.5, 34), (37.1, 35.8), (73.5, 51.3), (76, 52.7)]   # el mismo cono en la vista lateral oficial, escalada con el borde Ø107: límite ancho
 def vector(z, base=False):                  # z = pie del cono (o de la base); alto total 76
     cono = rev([(0, 6), (19, 6), (21, 17), (25, 27), (30.5, 34), (48.5, 70.6), (0, 70.6)]); cos = []
     for k in range(18):

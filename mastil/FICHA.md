@@ -50,6 +50,7 @@ Subir el caudal a 10 mm³/s solo ahorraba 20 min en silla + aro: se deja el prob
 | | toda la carcasa de arriba es la plataforma que pesa | **deducido de las fotos** |
 | Vector | 107 × 107 × 76, base Ø107 × 15, unos 390 g, papel 01, 10–18 g de café | ficha oficial (timemore.com/products/timemore-x-matt-winton-crystal-eye-vector-dripper) |
 | | cono sin base: nervios de Ø100 a Ø68 (≈ 23,5° por lado, acaban 42 mm bajo el borde), cuerpo Ø50 → Ø42, salida Ø33–38 | **medido en 3 fotos**, escalado con el borde Ø107 |
+| | contraste con la vista lateral oficial (timemore.com, imagen `group-4453.png`): mismo ángulo, 23,4° por lado; escalada con el borde da nervios Ø105 → Ø71 (4–5 mm más ancho), escalada con el alto 76 coincide con lo anterior | el aro admite los dos límites: el cono asoma entre 21 y 27 mm sobre el aro y la salida queda ≈ 11 mm sobre la jarra |
 | | se usa sin base sobre un soporte, soltando el anillo roscado | fichas de tiendas (resumen del buscador; páginas no leídas) |
 | Otros drippers | diámetro de la base de V60, Kalita, Switch, April, Orea; boca del Origami | **no encontrado: medir** |
 | Jarra TIMEMORE | cuerpo ≈ Ø103, alto ≈ 95 | **medido en foto** |
