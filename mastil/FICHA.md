@@ -1,0 +1,61 @@
+# Mástil — soporte de dripper para la TIMEMORE Basic 3 (nombre provisional)
+
+Pedido del 2027-01-02: «un soporte que simule una balanza Black Mirror Duo en una Basic 3, que pueda usarse con el nuevo dripper Vector y sea
+actualizable con muchos más accesorios». Estado: **laminado, sin imprimir**.
+
+- **Gesto que resuelve**: el dripper queda en alto sobre la jarra, a la altura justa; se aparta girando el aro para retirar la jarra.
+- **Referencia**: la TIMEMORE Black Mirror Duo (poste atrás, collar con perilla, aro giratorio). Se toma el tipo de objeto; todo está modelado desde cero.
+
+## La balanza: un sensor, no dos
+La Duo lleva dos sensores (agua total y bebida en la jarra) y es un sistema patentado. La Basic 3 lleva uno, así que **el soporte no puede dar las dos
+lecturas a la vez**. Se elige con la base:
+| Base | El soporte pesa sobre… | La balanza lee |
+|---|---|---|
+| **Silla** (núcleo) | la balanza | toda el agua vertida: lo normal para seguir una receta |
+| **Pie** (accesorio) | la mesa, a 3 mm de la balanza | solo la bebida que cae en la jarra |
+
+Con la silla, la bebida final se sabe al terminar: tarar, quitar el dripper y sumar a la lectura negativa lo que pesaba el dripper con el papel y el café seco.
+
+## Norma del sistema (todo accesorio nuevo la cumple)
+- Mástil Ø20, ranuras en V cada 10 mm (1,4 de fondo, flancos a 45°). Extremos: rosca Ø12 paso 2, 10 mm, holgura 0,25: se alarga por arriba con más tramos de 80 mm.
+- Collar: agujero Ø20,4, alto 26–30 mm, perilla Ø10 paso 2 cuya punta cónica entra en la ranura: apretada no puede bajar; aflojada media vuelta, gira.
+- Asiento del aro: Ø108 × 3,4, hueco Ø89. Cualquier disco de Ø107,2 cambia el dripper sin cambiar el aro.
+- En `mastil.py`, `brazo(forma, alto)` da el collar completo: un accesorio nuevo es dibujar su planta. Comprobarlo en `escena.py`.
+
+## Piezas
+| Placa | Piezas | Tiempo · material |
+|---|---|---|
+| `nucleo` | silla, 2 tramos, remate, aro, perilla | 5 h 04 · 99 g |
+| `pie` | base de mesa (usa el mismo mástil y aro) | 1 h 52 · 37 g |
+| `disco` | adaptador con hueco Ø65: V60, Origami… base ≤ Ø107 | 46 min · 15 g |
+| `bandeja` | bandeja de dosis Ø72 + perilla | 1 h 20 · 26 g |
+| `peine` | 3 utensilios (ranuras 13 / 7 / 9,5) + perilla | 1 h 01 · 18 g |
+| `cuna` | guarda la Meseta V60 + perilla | 1 h 04 · 19 g |
+| `tramo` | 80 mm más de mástil | 1 h 09 · 16 g |
+
+Perfil PETG rápido de la Órbita (0,20, 6 mm³/s), 3 paredes, mástil y perillas 5, sin planchado (caía en caras ocultas: −9 min), borde de 4 mm en los tramos.
+Subir el caudal a 10 mm³/s solo ahorraba 20 min en silla + aro: se deja el probado.
+
+## Medidas de los objetos reales
+| | Dato | De dónde |
+|---|---|---|
+| Basic 3 | 140 × 120 × 20 mm, 300 g, carga 0,2–2000 g | ficha oficial, timemore.com |
+| | interruptor a la derecha, a 52–70 mm del canto trasero; USB-C a la izquierda, a 89–114 | **medido en fotos oficiales** |
+| | toda la carcasa de arriba es la plataforma que pesa | **deducido de las fotos** |
+| Vector | 107 × 107 × 76, base Ø107 × 15, unos 390 g, papel 01, 10–18 g de café | ficha oficial (timemore.com/products/timemore-x-matt-winton-crystal-eye-vector-dripper) |
+| | saliente bajo la base ≈ Ø60 | **medido en fotos** |
+| Jarra TIMEMORE | cuerpo ≈ Ø103, alto ≈ 95 | **medido en foto** |
+| Duo | 150 × 130 × 26, soporte de 17 cm + 4 | cremashop.eu |
+
+## Comprobado (`mastil.py`, `comprobar.py`, `escena.py`, `rigidez.py`, `check_*`)
+- Las 10 piezas: estancas, 0 aristas no-manifold, 1 cuerpo, 0 recovecos, 0 cámaras; sin soportes (voladizo > 45°: ≤ 13 mm², en los flancos de las roscas).
+- 0 choques entre silla, pie, balanza, mástil, aro, Vector, jarra, disco y los accesorios puestos a la vez. Interruptor, USB-C y pantalla libres.
+- Peso sobre la balanza con la silla: soporte 99 g + Vector 390 + jarra 230 + 300 de agua ≈ 1020 g de 2000.
+- Rigidez calculada con 7 N (Vector mojado): el dripper baja 1,7 mm y se inclina 1,5° con la silla; 1,2 mm y 1,1° con el pie. La primera versión cedía
+  6,9 mm en la punta: se corrigió con la planta en gota y los nervios en cuña del aro.
+- Vuelco con el Vector lleno: aro al frente, 2,7 N de empujón a la altura del dripper sin la jarra (4,3 con ella); girado 45°, 1,3; **girado 90° y sin jarra, 0,5: no soltarlo ahí**.
+
+## Falta antes de venderlo
+1. Medir con calibre la Basic 3 (ancho, interruptor, USB-C) y la base del Vector. 2. Comprobar que la balanza pesa bien apretando en los bordes de la carcasa
+(si solo pesa el centro, la silla no sirve y hay que usar el pie). 3. Calor: el aro toca la base del Vector; el PETG se ablanda a 75–80 °C. Diez preparaciones
+seguidas y medir si el aro se deforma. 4. Decidir el nombre y, al venderlo, decir «compatible con»: TIMEMORE, Black Mirror y Vector son marcas de otros.
