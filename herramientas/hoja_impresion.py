@@ -26,9 +26,9 @@ TINTA, PIEDRA, GRIS, LATON, ROJO = "#111111", "#5C5C58", "#F2F2F0", "#B39256", "
 
 
 def leer(f):
-    """Devuelve segmentos de extrusión [(x0,y0,x1,y1,z,tipo,capa)], alturas de capa y cabecera."""
+    """Devuelve segmentos de extrusión [(x0,y0,x1,y1,z,tipo,capa,alto,ancho)], alturas de capa y cabecera."""
     # la altura se toma de ;HEIGHT: vigente en cada tramo (el relleno combinado usa otra altura en la misma capa)
-    segs, x, y, z, tipo, capa, alto, h = [], 0.0, 0.0, 0.0, "", 0, {}, 0.1
+    segs, x, y, z, tipo, capa, alto, h = [], 0.0, 0.0, 0.0, "", 0, {}, 0.1; w = 0.44
     texto = open(f, errors="ignore").read()
     for ln in texto.splitlines():
         if ln.startswith(";TYPE:"):
@@ -37,13 +37,15 @@ def leer(f):
             capa += 1
         elif ln.startswith(";HEIGHT:"):
             h = float(ln[8:])
+        elif ln.startswith(";WIDTH:"):
+            w = float(ln[7:])
         elif ln.startswith(("G1", "G0", "G2", "G3")):
             m = dict(re.findall(r"([XYZE])(-?[\d.]+)", ln.split(";")[0]))
             if "Z" in m:
                 z = float(m["Z"])
             nx, ny = float(m.get("X", x)), float(m.get("Y", y))
             if "E" in m and float(m["E"]) > 0 and ("X" in m or "Y" in m):
-                segs.append((x, y, nx, ny, z, tipo, capa, h))
+                segs.append((x, y, nx, ny, z, tipo, capa, h, w))
             x, y = nx, ny
     hdr = dict(re.findall(r"^; (estimated printing time \(normal mode\)|total filament used \[g\]|total layer number"
                           r"|layer_height|nozzle_temperature|nozzle_temperature_initial_layer|curr_bed_type"
@@ -70,7 +72,7 @@ def pieza_principal(segs):
 def corte(segs, alto, xc, yc, radio):
     """Cruces de la pared exterior con el plano y = yc, solo dentro de la pieza principal -> [(x, z, h)]."""
     out = []
-    for x0, y0, x1, y1, z, t, c, hh in segs:
+    for x0, y0, x1, y1, z, t, c, hh, _ in segs:
         if t != "Outer wall" or (y0 - yc) * (y1 - yc) > 0 or y0 == y1:
             continue
         u = (yc - y0) / (y1 - y0)
@@ -115,19 +117,19 @@ def paneles_radial(fig, a, pts, xc, hdr, rpts, rxc, rhdr):
         axz.set_title(f"Zoom · {tit}", fontsize=9, color=PIEDRA, loc="left")
 
 
-def paneles_lateral(fig, segs, X, ancho=0.44):
+def paneles_lateral(fig, segs, X):
     """Perfil de lado (y de la cama, altura) por x = X: pared exterior en tinta, resto en gris, soporte en rojo."""
     P = []
-    for x0, y0, x1, y1, z, t, c, h in segs:
+    for x0, y0, x1, y1, z, t, c, h, w in segs:
         if (x0 - X) * (x1 - X) > 0 or x0 == x1 or max(y0, y1) < 10:          # fuera la purga
             continue
-        P.append((y0 + (X - x0) / (x1 - x0) * (y1 - y0), z, h, ROJO if "upport" in t else TINTA if t in ("Outer wall", "Overhang wall") else "#A9A9A5"))
+        P.append((y0 + (X - x0) / (x1 - x0) * (y1 - y0), z, h, ROJO if "upport" in t else TINTA if t in ("Outer wall", "Overhang wall") else "#A9A9A5", w))
     ys, zs = np.array([p[0] for p in P]), np.array([p[1] for p in P])
     ax = fig.add_axes([0.42, 0.07, 0.13, 0.78]); ax2 = fig.add_axes([0.575, 0.07, 0.115, 0.78])
     z0, an, al = 24.0, 9.0, 24.0                                     # zoom: la pared de delante entre 24 y 48 mm de altura
     y0 = min(p[0] for p in P if p[3] == TINTA and z0 < p[1] < z0 + al) - 1.5
     for q, (yl, zl) in ((ax, ((ys.min() - 3, ys.max() + 3), (0, zs.max() + 2))), (ax2, ((y0, y0 + an), (z0, z0 + al)))):
-        for y, z, h, col in P:
+        for y, z, h, col, ancho in P:
             if yl[0] <= y <= yl[1] and zl[0] <= z <= zl[1]:
                 q.add_patch(Rectangle((y - ancho / 2, z - h), ancho, h, fc=col, ec="none"))
         q.set_xlim(*yl); q.set_ylim(*zl); q.set_aspect("equal"); q.set_facecolor("white"); q.tick_params(colors=PIEDRA, labelsize=7)

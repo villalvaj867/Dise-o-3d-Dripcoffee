@@ -10,7 +10,9 @@ Uso:
   --perfil ajustes.json cambia de una vez las claves de un perfil de fábrica ya resuelto (ver hexaorden-cafe/juego/perfil_pla.py).
   --bloqueador añade a la pieza N (0 = la primera) un bloqueador de soporte; el STL va en las mismas
     coordenadas que el STL de la pieza (se mueve con ella).
+  --modificador N:zona.stl:clave=valor[,clave=valor] cambia ajustes de la pieza N solo dentro de esa malla (mismas coordenadas que su STL).
   --objeto N:clave=valor cambia un ajuste solo para la pieza N (p. ej. enable_support=0).
+  Girar una pieza en la cama: pieza.stl@x,y,grados (las piezas repetidas pueden llevar cada una su giro).
   Varias placas: repetir --placa "Nombre" en orden y añadir #P a la pieza (pieza.stl@x,y#2 = placa 2).
   (x, y = centro de la pieza en su cama, mm; la pieza se apoya en z = 0)
 
@@ -48,6 +50,7 @@ def main():
     ap.add_argument("--ajuste", action="append", default=[])
     ap.add_argument("--perfil", default=None)
     ap.add_argument("--bloqueador", action="append", default=[])
+    ap.add_argument("--modificador", action="append", default=[])
     ap.add_argument("--objeto", action="append", default=[])
     ap.add_argument("piezas", nargs="+")
     a = ap.parse_args()
@@ -65,11 +68,17 @@ def main():
         k, v = kv.split("=", 1)
         assert k in ajustes, f"clave inexistente en el perfil: {k}"
         print(f"  ajuste {k}: {ajustes[k]} -> {v}")
-        ajustes[k] = v
+        ajustes[k] = [v] * len(ajustes[k]) if isinstance(ajustes[k], list) else v
     bloq = {}
     for b in a.bloqueador:
         n, ruta_b = b.split(":", 1)
         bloq.setdefault(int(n), []).append(ruta_b)
+    modif = {}
+    for b in a.modificador:
+        n, ruta_b, kvs = b.split(":", 2)
+        kvs = [kv.split("=", 1) for kv in kvs.split(",")]
+        assert all(k in ajustes for k, _ in kvs), f"clave inexistente en el perfil: {kvs}"
+        modif.setdefault(int(n), []).append((ruta_b, kvs))
     por_obj = {}
     for o in a.objeto:
         n, kv = o.split(":", 1)
@@ -85,7 +94,8 @@ def main():
         ruta, pos = p.rsplit("@", 1)
         pos, _, np_ = pos.partition("#")
         ip = int(np_ or 1) - 1
-        x, y = map(float, pos.split(","))
+        x, y, *giro = map(float, pos.split(","))
+        co, se = (float(np.round(f(np.radians(giro[0] if giro else 0)), 9)) for f in (np.cos, np.sin))
         x += 307.2 * (ip % cols); y -= 307.2 * (ip // cols)
         m = trimesh.load(ruta, process=False)
         m.merge_vertices()                                     # malla indexada (no cambia posiciones)
@@ -94,17 +104,17 @@ def main():
         alto = m.extents[2]
         m.apply_translation(mov)                                # centrada, como el slicer
         nombre = Path(ruta).stem
-        vols = [(sig, m, "normal_part", nombre)]
-        for j, rb in enumerate(bloq.get(k, [])):
+        vols = [(sig, m, "normal_part", nombre, [])]
+        for rb, st, kvs in [(r, "support_blocker", []) for r in bloq.get(k, [])] + [(r, "modifier_part", q) for r, q in modif.get(k, [])]:
             mb = trimesh.load(rb, process=False); mb.merge_vertices(); mb.apply_translation(mov)
-            vols.append((sig + 1 + j, mb, "support_blocker", Path(rb).stem))
+            vols.append((sig + len(vols), mb, st, Path(rb).stem, kvs))
         oid = sig + len(vols); sig = oid + 1
         f = f"3D/Objects/{nombre}_{oid}.model"
-        archivos[f] = malla_xml([(o, mm) for o, mm, _, _ in vols])
+        archivos[f] = malla_xml([(o, mm) for o, mm, *_ in vols])
         objetos.append(f'  <object id="{oid}" type="model">\n   <components>\n' + "".join(
                        f'    <component p:path="/{f}" objectid="{o}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>\n'
-                       for o, _, _, _ in vols) + '   </components>\n  </object>\n')
-        items.append(f'  <item objectid="{oid}" transform="1 0 0 0 1 0 0 0 1 {x:.4f} {y:.4f} {alto / 2:.6f}" '
+                       for o, *_ in vols) + '   </components>\n  </object>\n')
+        items.append(f'  <item objectid="{oid}" transform="{co:g} {se:g} 0 {0 - se:g} {co:g} 0 0 0 1 {x:.4f} {y:.4f} {alto / 2:.6f}" '
                      'printable="1"/>\n')
         rels.append(f' <Relationship Target="/{f}" Id="rel-{k + 1}" '
                     'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n')
@@ -115,7 +125,8 @@ def main():
                        '      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n'
                        f'      <metadata key="source_file" value="{nm}.stl"/>\n'
                        f'      <metadata key="source_object_id" value="0"/>\n      <metadata key="source_volume_id" value="{j}"/>\n'
-                       '    </part>\n' for j, (o, _, st, nm) in enumerate(vols)) + '  </object>\n')
+                       + "".join(f'      <metadata key="{c}" value="{v}"/>\n' for c, v in kvs)
+                       + '    </part>\n' for j, (o, _, st, nm, kvs) in enumerate(vols)) + '  </object>\n')
         inst.append((objetos_cfg, f'    <model_instance>\n      <metadata key="object_id" value="{oid}"/>\n'
                      f'      <metadata key="instance_id" value="0"/>\n      <metadata key="identify_id" value="{100 + k}"/>\n'
                      '    </model_instance>\n'))
