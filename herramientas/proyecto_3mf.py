@@ -7,6 +7,7 @@ Uso:
   python3 herramientas/proyecto_3mf.py referencia.3mf salida.3mf --placa "Nombre" [--color "#111111"] \
       [--ajuste clave=valor ...] pieza.stl@x,y [pieza.stl@x,y ...]
   --ajuste cambia una clave existente del perfil (se avisa de cada cambio); úsalo lo mínimo.
+  --costura pieza.stl:x0,x1,y0,y1  pinta la costura (como en el programa) en las caras exteriores de ese recuadro, en coordenadas del STL
   (x, y = centro de la pieza en la cama, mm; la pieza se apoya en z = 0)
 
 Laminar después:
@@ -22,9 +23,10 @@ CABECERA = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xm
             'xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p">\n')
 
 
-def malla_xml(oid, m):
+def malla_xml(oid, m, costura=None):
+    marca = [' paint_seam="4"' if costura is not None and q else '' for q in (costura if costura is not None else np.zeros(len(m.faces), bool))]
     vs = "".join(f'     <vertex x="{a:.6f}" y="{b:.6f}" z="{c:.6f}"/>\n' for a, b, c in m.vertices)
-    ts = "".join(f'     <triangle v1="{a}" v2="{b}" v3="{c}"/>\n' for a, b, c in m.faces)
+    ts = "".join(f'     <triangle v1="{a}" v2="{b}" v3="{c}"{q}/>\n' for (a, b, c), q in zip(m.faces, marca))
     return (CABECERA + ' <metadata name="BambuStudio:3mfVersion">1</metadata>\n <resources>\n'
             f'  <object id="{oid}" type="model">\n   <mesh>\n    <vertices>\n{vs}    </vertices>\n'
             f'    <triangles>\n{ts}    </triangles>\n   </mesh>\n  </object>\n </resources>\n <build/>\n</model>\n')
@@ -36,6 +38,7 @@ def main():
     ap.add_argument("--placa", default="")
     ap.add_argument("--color", default=None)
     ap.add_argument("--ajuste", action="append", default=[])
+    ap.add_argument("--costura", action="append", default=[])
     ap.add_argument("piezas", nargs="+")
     a = ap.parse_args()
 
@@ -54,12 +57,18 @@ def main():
         x, y = map(float, pos.split(","))
         m = trimesh.load(ruta, process=False)
         m.merge_vertices()                                     # malla indexada (no cambia posiciones)
-        c = m.bounds.mean(0)
+        c = m.bounds.mean(0); pinta = None
+        for q in a.costura:
+            f0, caja = q.rsplit(":", 1)
+            if f0 == ruta:
+                x0, x1, y0, y1 = map(float, caja.split(",")); t, nn = m.triangles_center, m.face_normals
+                pinta = (t[:, 0] > x0) & (t[:, 0] < x1) & (t[:, 1] > y0) & (t[:, 1] < y1) & (np.abs(nn[:, 2]) < .7) & (((t - c)[:, :2] * nn[:, :2]).sum(1) > 0)
+                print(f"  costura pintada en {Path(ruta).name}: {pinta.sum()} caras"); assert pinta.any()
         m.apply_translation([-c[0], -c[1], -m.bounds[0, 2] - m.extents[2] / 2])   # centrada, como el slicer
         nombre = Path(ruta).stem
         oid_malla, oid = 2 * k + 1, 2 * k + 2
         f = f"3D/Objects/{nombre}_{oid}.model"
-        archivos[f] = malla_xml(oid_malla, m)
+        archivos[f] = malla_xml(oid_malla, m, pinta)
         objetos.append(f'  <object id="{oid}" type="model">\n   <components>\n'
                        f'    <component p:path="/{f}" objectid="{oid_malla}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>\n'
                        '   </components>\n  </object>\n')
