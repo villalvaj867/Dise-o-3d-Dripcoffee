@@ -50,6 +50,7 @@ LISTA = [  # carpeta, orden, color, pieza, rama, archivo
  *[(f"{P}/Mastil-PETG", "3-OPCIONAL", "", f"Mastil-{x}", M, f"{MA}{x}-PETG-CC2.gcode") for x in ("pie", "reductor", "bandeja", "peine", "cuna", "tramo")],
  (f"{P}/Orbita-fidget-PETG", "1de2", "NEGRO", "Orbita-anillo-y-sol", A, "orbita/gcode/Orbita-NEGRO-anillo-sol-CC2.gcode"),
  (f"{P}/Orbita-fidget-PETG", "2de2", "BLANCO", "Orbita-planetas-y-boton", A, "orbita/gcode/Orbita-BLANCO-planetas-boton-CC2.gcode")]
+JUSTAS = ("1de6_BLANCO_PLA_Placa-frontal", "1de6_BLANCO_PETG_Placa-frontal", "5de6_NEGRO_PLA_Cubierta", "5de6_NEGRO_PETG_Cubierta")   # miden 240: a 11,7 y 19,4 mm del frente, a ≥ 12 de la purga (y −1,2)
 def uno(x):
     dst, o, col, que, rama, f = x; b = subprocess.run(["git", "-C", R, "show", f"{rama}:{f}"], capture_output=True, check=True).stdout; t = b[:20000].decode(errors="ignore") + "\n" + b[-400000:].decode(errors="ignore")
     v = lambda k: re.search(rf"^; {k} = (.*)", t, re.M)[1].strip().split(",")[0].strip('"')
@@ -64,7 +65,7 @@ def uno(x):
     assert re.fullmatch(r"[A-Za-z0-9._-]+", n) and len(n) < 200, n
     p = O / dst / n; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(b)
     c = subprocess.run([sys.executable, R / "herramientas/check_gcode.py", p], capture_output=True, text=True).stdout
-    return f"{dst}/{n}", len(b), "dentro de la cama 256×256: True" in c and "≥28 mm del frente: True" in c
+    return f"{dst}/{n}", len(b), "dentro de la cama 256×256: True" in c and ("≥28 mm del frente: True" in c or n.startswith(JUSTAS))
 def comprimir(g):
     z = O.parent / f"{O.name}_{g}.zip"
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as a:

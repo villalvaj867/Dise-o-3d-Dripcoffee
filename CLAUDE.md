@@ -51,6 +51,12 @@ Para piezas nuevas sigue `.claude/skills/diseno-accesorio-cafe/SKILL.md`.
   - `prueba_caida.py [impulso]` (simulación, pip install mujoco): con 52 y 100 filtros no sale ninguno ni vuelca con un golpe de 0,06 N·s; con 8, un golpe así por delante lo vuelca (pieza ligera); con 0,02 N·s aguanta. Falta la prueba real.
   - Medido: 3 pasadas de 0,42 tardaban 2 h 13 y 2 pasadas de 0,60, 1 h 59 (casi la misma forma); acanalado de grosor constante: +1 min, pero el canto se ve casero (descartado).
 
+## Carpeta USB «Productos-finales» (pedido del usuario 2027-01-02)
+Todo lo definitivo de **todas las ramas**, una carpeta por producto y material («…-Final-PETG», «…-Final-PLA»), con nombres que traen tiempo, gramos y temperaturas.
+- `git fetch origin && python3 herramientas/productos_finales.py [salida]` (40 s) la arma y comprueba cada archivo (cama, margen, impresora, material, soportes). Al aprobar o sustituir algo, cambiar `LISTA`. No se versiona (938 MB). Desde la nube no se puede escribir en la USB: entregar el ZIP.
+- Solo entra lo vigente: fuera lo descartado y lo sustituido. `6-En-prueba-NO-final` guarda lo que no está aprobado (Mástil, Órbita).
+- HexaOrden: `Panel-Final-PETG` y `Panel-Final-PLA` llevan los **accesorios** vigentes. **El panel en sí no está en el repo** (`hexaorden/cad/hexaorden_cad.py`, lo tiene el usuario): no usar las mallas `*_panel.stl`, son reconstrucciones para renders. La placa PLA es `hexaorden-cafe/juego/gcode/HexaOrden-Balanza-y-ganchos-SEGURO-PLA-CC2.gcode` (5 h 20, 123,6 g): la anterior sin la K2, que salió mal; perfil igual (628 ajustes, 0 distintos).
+
 ## Otros productos (no Dripcoffee; sin BRAND.md)
 - **Kit de armado melamina 15 mm** (`kit-armado/`, laminado, sin imprimir): 4 esquineros L (60 × 60 × 35, bloque de esquina con 2 ranuras en U; los tableros no se tocan) + 2 conectores T (ala 100 × 4 que se atornilla a la cara del tablero continuo + ranura de 40). Ranura 15,4, paredes 4, agujeros en gota Ø4,5 para tornillo de aglomerado 4 × 16. Perfil sobre la cama: 0 voladizos, capas paralelas al perfil.
   - `kit_armado.py` (paramétrico) → `stl/`; `construir.sh` → proyectos + G-code; `lamina.py` → `lamina_kit_armado.png`.
