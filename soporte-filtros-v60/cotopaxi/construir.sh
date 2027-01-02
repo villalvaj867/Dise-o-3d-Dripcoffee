@@ -12,13 +12,13 @@ AJ=(--ajuste ironing_type="no ironing"                       # no hay caras plan
     --ajuste bottom_shell_layers=2)                          # la base no se ve: 6 min menos
 python3 hexaorden-cafe/juego/perfil_pla.py "0.20mm Standard" $A/perfil_pla.json >/dev/null
 una() { # material talla
-  local m=$1 t=$2 P G d; P=$A/proyectos/Dripcoffee-Cotopaxi-V60-$t-$m-CC2.3mf; G=$A/gcode/Cotopaxi-V60-$t-$m-CC2.gcode
+  local m=$1 t=$2 P G d; P=$A/proyectos/Dripcoffee-Cotopaxi-v3-V60-$t-$m-CC2.3mf; G=$A/gcode/Cotopaxi-v3-V60-$t-$m-CC2.gcode
   local X=(); [ "$m" = PLA ] && X=(--perfil $A/perfil_pla.json --ajuste enable_support=0)
   python3 herramientas/proyecto_3mf.py $REF "$P" "${X[@]}" "${AJ[@]}" --ajuste print_settings_id=Dripcoffee_Cotopaxi_${m}_0.20_CC2 \
-    --color "#111111" --placa "Cotopaxi V60 $t · $m" $A/stl/cotopaxi_$t.stl@128,135 >/dev/null
+    --color "#111111" --placa "Cotopaxi v3 V60 $t · $m" $A/stl/cotopaxi_v3_$t.stl@128,135 >/dev/null
   d=$(mktemp -d); (cd "$d" && xvfb-run -a /opt/elegooslicer/squashfs-root/AppRun --slice 1 --outputdir . --export-3mf laminado.3mf "$OLDPWD/$P" > log.txt 2>&1) || { tail -20 "$d/log.txt"; return 1; }
   cp "$d/plate_1.gcode" "$G"; cp "$d/laminado.3mf" "${G%.gcode}-laminado.3mf"; rm -rf "$d"
 }
 pids=(); for m in PETG PLA; do for t in 01 02; do una $m $t & pids+=($!); done; done
 for p in "${pids[@]}"; do wait "$p"; done
-for m in PETG PLA; do python3 herramientas/check_gcode.py $A/gcode/Cotopaxi-V60-01-$m-CC2.gcode $A/gcode/Cotopaxi-V60-02-$m-CC2.gcode; done
+for m in PETG PLA; do python3 herramientas/check_gcode.py $A/gcode/Cotopaxi-v3-V60-01-$m-CC2.gcode $A/gcode/Cotopaxi-v3-V60-02-$m-CC2.gcode; done
