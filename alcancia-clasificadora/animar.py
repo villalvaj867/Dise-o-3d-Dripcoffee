@@ -30,9 +30,9 @@ def coloca(o, pos, giro=0.0, q=None):
 for n in ("placa", "bandeja", "puente"): coloca(pon(n, globals()[n]()), (0, 0, 0))
 caj = pon("caja", diestro(caja())); caj.rotation_quaternion = Quaternion((1, 0, 0, 0))
 for n, m in (("tapon_L", tapon(-.6).translate([-CP, CP, 0])), ("tapon_R", tapon(-15.0).translate([CP, CP, 0])), ("tapon_F", tapon(-10.8).translate([PX, PY, 0]))): coloca(pon(n, m), (0, 0, 0))
-# paleta: una malla por grado, con la cola flexionada
+# paleta: una malla cada 2°, , con la cola flexionada
 cor = pon("rueda", rueda()); en_ = [(z, a, d, pon(f"engranaje_{z}", engranaje(z, a, d))) for z, a, d in ejes()]
-pal = [pon(f"paleta_{k}", paleta(math.radians(k)).translate([-PX, -PY, 0])) for k in range(0, 13)]; pin = [(s, pon("pinonL" if s < 0 else "pinonR", pinon(s > 0))) for s in (-1, 1)]; man = pon("manivela", manivela())
+pal = [pon(f"paleta_{k}", paleta(math.radians(k)).translate([-PX, -PY, 0])) for k in range(0, 40, 2)]; pin = [(s, pon("pinonL" if s < 0 else "pinonR", pinon(s > 0))) for s in (-1, 1)]; man = pon("manivela", manivela())
 li = rec[0][3]; mon = [pon(f"moneda_{i}_{k}", cil(q.MON[k][1] / 2, -q.MON[k][2] / 2, q.MON[k][2] / 2, n=64)) for i, k in enumerate(li)]
 T = .36
 pf = [(-3, 0), (.35, 0)] + [(.35 + 1.5 * math.sin(t), 1.5 - 1.5 * math.cos(t)) for t in np.linspace(.03, math.pi / 2, 40)] + [(1.85, 6)]
@@ -55,6 +55,6 @@ for f in range(ini, len(rec), paso):
         fase = 45 if s > 0 else 135; tz = Z_EXT * (fase - gi) / 360
         g = fase + 180 + tz * 360 / Z_PIN + 180 / Z_PIN; coloca(o, (s * CP, CP, 0), math.radians(g))
         if s > 0: coloca(man, (CP, CP, 0), math.radians(g))
-    for k, o in enumerate(pal): o.hide_render = k != min(12, max(0, round(math.degrees(gp)))); coloca(o, (PX, PY, 0), gp)
+    for k, o in enumerate(pal): o.hide_render = k != min(19, max(0, round(math.degrees(gp) / 2))); coloca(o, (PX, PY, 0), max(0, gp))
     for o, p in zip(mon, co): coloca(o, p[:3], q=Quaternion(p[3:])); o.hide_render = bool(p[2] < -60)
     sc.render.filepath = str(out / f"f{f:04d}.png"); bpy.ops.render.render(write_still=True)

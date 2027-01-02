@@ -24,7 +24,7 @@ T_BAN = [(8.0, 113.6), (112.3, 12.0), (-112.3, 46.0), (86.0, -86.0), (-86.0, -86
 XB = (-7.5, 28.7)                    # pestillos: dentro de las dos aletas centrales
 R_FL = 107.0; F_FL = -78.0           # pivote de la paleta
 P = lambda r, f: np.array([r * np.sin(np.radians(f)), r * np.cos(np.radians(f))])
-L_EJE, L_BAN, L_PIN, L_MAN = 23.6, 15.6, 17.6, 32.0
+L_EJE, L_BAN, L_PIN, L_MAN = 24.2, 17.8, 17.6, 32.0
 
 
 def sec(r0, r1, f0, f1, n=64): return sector(r0, r1, 90 - f1, 90 - f0, n)
@@ -84,6 +84,8 @@ def bandeja():
     # paleta: eje, tope de reposo y apoyo del resorte
     px, py = P(R_FL, F_FL)
     zona = CrossSection.batch_hull([CrossSection.circle(9, 48).translate([px, py]), CrossSection.circle(4, 48).translate([px + 20, py + 4])]) + CrossSection.batch_hull([CrossSection.circle(3.5, 32).translate([px, py]), CrossSection.circle(3.5, 32).translate([px + 14, py + 15])])
+    # junto a la cola del resorte el cerco pasa a r 103–104,8: la paleta llega a abrir 39° y la cola se comba hasta ahí
+    m = m - prisma(sec(104.8, 116, -92.3, -82.5), -20, -3.02) + prisma(sec(103, 104.8, -92.1, -83.3), -8, 0)
     m -= prisma(zona, -20, -3.6)
     m += (rosca(5.6, 0.0).translate([0, 0, 10.9]) + cil(4.2, -11.0, -2.9, n=48) + cil(8, -4, -2.9, n=48)).translate([px, py, 0]) - cil(rl, -20, 1, n=256)
     m += cil(2.2, -9, -2, n=32).translate([*TOPE, 0]) + cil(2.2, -9, -2, n=32).translate([*APOYO, 0])

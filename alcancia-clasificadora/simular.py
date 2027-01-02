@@ -37,7 +37,8 @@ def modelo(lista, mu, pos):
     anillo(est, 108.5, 112, 0, 360, -32, 0, 6)                                 # pared
     anillo(est, R_LAB, 109, 90, 270, .5, 36, 6, r1b=(R_LAB + CONO, 109 + CONO))                                # bandeja: piso recto, a ras del hueco
     anillo(est, R_LAB, 109, 90, 270, 36, 50, 6, r1b=(R_LAB + CONO - 14, 109 + CONO))         # labio a 45° hacia dentro
-    anillo(est, 106.5, 112, -90, 90, .5, 8, 6, r1b=(RF2, 120))                                # cerco
+    anillo(est, 103.2, 104.8, -92, -82.5, .5, 8, 6)                                           # cerco estrecho junto a la cola
+    anillo(est, 106.5, 112, -82.5, 90, .5, 8, 6, r1b=(RF2, 120))                                # cerco
     flap = []; px, py = P(R_FLAP, FR)
     u = np.array(P(1, FR)); v = np.array([-u[1], u[0]])                          # u hacia fuera, v a un lado: marco local con origen en el pivote
     bl = lambda l, d0, d1, z0_, z1_, e0=1.2, e1=1.2: pieza(l, [(*(-u * d + v * s), z) for d, e in ((d0, e0), (d1, e1)) for s in (-e, e) for z in (z0_, z1_)])
@@ -64,7 +65,7 @@ def modelo(lista, mu, pos):
     coins = "".join(f'<body name="c{i}" pos="{p[0]*S} {p[1]*S} {p[2]*S}" euler="{p[3]} {p[4]} 0"><freejoint name="j{i}"/><geom class="c" type="cylinder" size="{MON[t][1]/2*S} {MON[t][2]/2*S}" mass="{MON[t][3]}"/></body>' for i, (t, p) in enumerate(zip(lista, pos)))
     return f'''<mujoco><option timestep="0.0005" gravity="{g}" integrator="implicitfast" cone="elliptic" iterations="20"/><size memory="400M"/>
 <default><geom friction="{mu} 0.001 0.0001" condim="3" solref="0.002 1" solimp="0.95 0.99 0.005"/><default class="e"><geom contype="1" conaffinity="2"/></default><default class="c"><geom contype="3" conaffinity="3"/></default></default>
-<asset>{"".join(asset)}</asset><worldbody><body childclass="e">{"".join(est)}</body><body childclass="e"><joint name="g" type="hinge" axis="0 0 1" damping="3e4"/>{"".join(rot)}</body><body childclass="e" pos="{px*S} {py*S} 0"><joint name="fz" type="slide" axis="0 0 1" stiffness="3e6" damping="2e3" limited="true" range="0 .3"/><joint name="f" type="hinge" axis="0 0 1" stiffness="{KF*1e4}" springref="{-np.degrees(PRE)}" damping="6e3" limited="true" range="0 50"/>{"".join(flap)}</body>{coins}</worldbody>
+<asset>{"".join(asset)}</asset><worldbody><body childclass="e">{"".join(est)}</body><body childclass="e"><joint name="g" type="hinge" axis="0 0 1" damping="3e4"/>{"".join(rot)}</body><body childclass="e" pos="{px*S} {py*S} 0"><joint name="fz" type="slide" axis="0 0 1" stiffness="3e6" damping="2e3" limited="true" range="0 .3"/><joint name="f" type="hinge" axis="0 0 1" stiffness="{KF*1e4}" springref="{-np.degrees(PRE)}" damping="6e3" limited="true" range="0 {os.environ.get('FMAX', 50)}"/>{"".join(flap)}</body>{coins}</worldbody>
 <actuator><velocity joint="g" kv="3e7" forcerange="-{PARM*1e7} {PARM*1e7}"/></actuator></mujoco>'''
 
 
