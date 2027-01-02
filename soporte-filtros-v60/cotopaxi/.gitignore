@@ -1,0 +1,7 @@
+stl/*papel*
+stl/duo*
+__pycache__/
+*.hgt
+proyectos/
+perfil_pla.json
+gcode/*PLA*
