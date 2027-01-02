@@ -2,3 +2,7 @@
 cinta|0,40 mm|2,7 N|0,27 mm|0,04 mm
 boveda|0,17 mm|3,5 N|0,15 mm|0,07 mm
 biombo|0,21 mm|3,2 N|0,02 mm|0,00 mm
+# ronda 2 (soporte.py), calculadas huecas: 1 cubo de pared (0,82 mm) y relleno con el 4 % de rigidez
+tripode|0,06 mm|2,6 N|0,24 mm|0,25 mm
+largo|0,09 mm|2,8 N|0,73 mm|0,72 mm
+c|1,54 mm|2,5 N|0,17 mm|0,27 mm

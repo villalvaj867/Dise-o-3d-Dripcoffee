@@ -15,8 +15,38 @@ Pedido del 2026-12-31 / 2027-01-01: «un soporte de drippers universal, rentable
 ## Opciones consideradas
 Puente (elegido) · base de escurrido o estante para guardar (menos material, sin precio de referencia) · aro tipo Origami (solo cónicos: no es universal).
 
-## Tres formas propuestas (2027-01-02, laminadas, sin imprimir, sin elegir) → `propuestas_puente.png`
-| | Cinta | Bóveda (recomendada) | Biombo |
+## Ronda 2 (2027-01-02): diseños propios a partir de la comunidad → `propuestas_soporte.png`
+El usuario **descartó las tres formas de la ronda 1** («no, ninguno me gustó, mejor básate en ejemplos que ya haya hecho la comunidad»).
+
+Referencias miradas (Printables, me gusta / descargas; fotos no guardadas en el repo):
+| Modelo | Autor | Datos | Licencia | Qué se toma |
+|---|---|---|---|---|
+| 417888 trípode con patas roscadas | Protopasta | 110 / 227 | CC BY | patas que se enroscan, varias alturas |
+| 1216307 soporte en C por piezas | klworx | 98 / 282 | CC BY-NC-SA | silueta en C, va sobre la báscula |
+| 1479680 soporte en C curvo | Meyui | 35 / 120 | CC BY-NC-ND | base para la taza |
+| 1389538 estación con bandeja | AKA.Andyroo | 16 / 48 | CC BY-NC-SA | — |
+| 206492 trípode de una pieza | tardigrade | 8 / 56 | CC BY-NC | tres patas: cabe cualquier recipiente |
+| 1229980 C de una pieza | Gorblor | 5 / 49 | CC BY-NC | imprimir el perfil de lado |
+
+Casi todos son **no comerciales**: no se pueden vender ni copiar. Se toma el tipo de objeto, no la geometría; todo está modelado desde cero.
+MakerWorld (donde también están el 1.º y el 2.º) no deja leer sus páginas de forma automática. El más descargado de todos es un aro para
+Origami que va sobre la jarra (385039, 467): otra función, no es un puente.
+
+| | Trípode (recomendado) | En C |
+|---|---|---|
+| Tiempo · material (PETG, capa 0,20) | **2 h 48 · 50 g** | 5 h 15 · 103 g |
+| Medidas en uso | 137 × 129 × 109 | 104 × 116 × 122 |
+| Hueco libre | 105 mm (165 con patas largas: +2 h 28, 42 g) | 112 mm |
+| Cede con 1,2 kg (calculado, hueco) | 0,06 mm | 1,54 mm: se pasa del objetivo; elegirla obliga a engordar la espalda (más gramos) |
+| Empujón a 150 mm que lo vuelca (1 kg) | 2,6 N | 2,5 N |
+
+- Trípode: placa de 4 mm impresa boca abajo + 3 patas de pie sobre la cara ancha (borde de 4 mm que se quita a mano y queda oculto en la junta). Rosca Ø10
+  paso 2 de la Órbita, holgura 0,25; gira y asienta sin choques. Voladizo > 45° solo en los flancos de la rosca (53°, 0,8 mm) por la inclinación de 8°.
+- Las patas piden una báscula de al menos 13 × 12 cm. Las largas separan 15 cm y se mueven más de lado (0,73 mm con 3 N).
+- En C: el hueco tiene la punta recortada hacia un costado para imprimirse de lado sin soportes (puente de 15 mm).
+
+## Ronda 1, DESCARTADA por el usuario → `propuestas_puente.png`
+| | Cinta | Bóveda | Biombo |
 |---|---|---|---|
 | Tiempo · material (PETG, capa 0,20) | 3 h 35 · 72 g | **3 h 04 · 60 g** | 4 h 20 · 80 g |
 | Medidas (ancho × fondo × alto) | 120 × 92 × 108 | 120 × 120 × 108 | 120 × 111 × 108 |
