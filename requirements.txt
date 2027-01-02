@@ -6,3 +6,4 @@ shapely
 scipy
 numpy-stl
 bpy
+matplotlib

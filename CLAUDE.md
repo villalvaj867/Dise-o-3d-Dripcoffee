@@ -64,6 +64,13 @@ Para piezas nuevas sigue `.claude/skills/diseno-accesorio-cafe/SKILL.md`.
   - Bóveda 4,6 L, 3,3 L hasta la boca del conducto: ≈ 2200–2500 monedas de 25 (empaque 55–62 % supuesto), ≈ 13 kg.
   - Aprendido: estrías de canto vivo → onda suave de 15 mm de paso: el cuerpo bajó de 15 h 20 a 11 h 06; comprobar en la hoja que no queden paredes finas junto a los pestillos (había 0,6 mm, ahora 10).
 
+- **Plantilla de armado, melamina 15 mm** (`plantilla-armado/`, 2027-01-01, PLA, laminada, sin imprimir; no es de Dripcoffee: sin BRAND.md): kit de 4 L + 2 T como el de la foto de DistriHerrajes que envió el usuario. Canal en U con placa de fondo y frente abierto: el canto del tablero entra por delante y la pieza lo sujeta a 90° mientras se atornilla; después se retira. (En la rama `claude/affectionate-allen-cqng7a` hay un `kit-armado/` en PETG de 9 h 33 min: son conectores fijos atornillados, **otro producto**.)
+  - `plantilla.py` (build123d, `clave=valor` para variar; para otro grosor: `tablero=18 canal=18.6`) → `stl/`, `step/`. L 60 × 60 × 22,9 y T 100 × 60 × 22,9; canal 15,6, entre topes 15,1, entra 19,6. La cara interior de la pared **exterior** es la referencia recta; los topes de presión van en la interior y son largos en altura (cortos dejaban caer la repisa 8,6 mm a 300; así 3,4). Rombos: los del fondo muestran la junta; los de las paredes exteriores marcan el eje del tornillo (7,5).
+  - `construir.sh [--laminar]` → `gcode/Plantilla-armado-KIT-x6-PLA-CC2.gcode` (82 capas × 0,28, 2 h 31 min, 151,9 g) y `…-PRUEBA-1L-…` (24 min, 22,8 g: **imprimir primero** y probar con la melamina real). Perfil «0.28mm Extra Draft» de fábrica + líneas 0,5/0,6, 2 perímetros, relleno 10 % `alignedrectilinear` (tabiques verticales), 16 capas de fondo, 220 °C.
+  - `fem.py` (elementos finitos, contrastado con teoría de vigas): placa maciza + pared hueca de 5,2 ≈ maciza de 4 mm con 24 de fondo (±10 % en tensión, 25–38 % más rígida) que pesaría 216 g y tardaría 3 h 32. Costillas exteriores: menos gramos pero 2,5 veces más flexibles, descartadas. Por cada N·m en la esquina, ≈ 2,4–4,1 MPa entre capas.
+  - Aprendido: con placa de 4 + 4 capas y relleno en medio, la piel interior de la pared nacía sobre una lengua en voladizo. **Mirar siempre el corte del G-code en la raíz de la pared**, no fiarse de que el slicer la haga maciza. El tiempo lo limita el caudal (21 mm³/s): solo baja quitando volumen.
+  - `escena.py` (encaje con tableros de 15,0–15,5, ladeo, mueble de prueba), `render.sh`, `lamina.py` → `lamina_plantilla.png`, `hoja.py` → `hoja_impresion_plantilla.png`. Sin confirmar: grosor real de la melamina y fuerza real.
+
 ## Proyectos en pausa
 - **Cortador/plegador de filtros V60 02 → UFO** (pausado 2026-12-20 por falta de medidas): base con bolsillo del V60 02 aplanado + tapa con bisagra M3 y ranura guía para cúter (canal bajo la ranura para no rayar el PETG) + pieza de plegado. Geometría: aplanado, un cono de 60° da 90° entre bordes y uno de 80° unos 116° (desplegado 180° vs 231°): un V60 no alcanza para un filtro UFO idéntico, hay que acortarlo y plegarlo (cf. método de Rogue Wave: doblar la punta ~4 cm y rasgar la costura hasta ~3 cm del borde). Para retomarlo faltan, con regla: bordes rectos, boca y tira de costura del filtro UFO (el usuario tiene filtros UFO con costura que se dobla) y del V60 02; Ø interior del borde y altura interior del gotero UFO. Primer entregable: plantilla de papel 1:1.
 
@@ -105,7 +112,7 @@ Los puntos 2 y 3 se dicen **directamente en el mensaje del chat**, no en un arch
   mkdir -p /opt/elegooslicer && cd /opt/elegooslicer
   curl -sSLo ElegooSlicer.AppImage https://github.com/ELEGOO-3D/ElegooSlicer/releases/download/v1.5.3.5/ElegooSlicer_Linux_V1.5.3.5.AppImage
   chmod +x ElegooSlicer.AppImage && ./ElegooSlicer.AppImage --appimage-extract
-  apt-get install -y libwebkit2gtk-4.1-0 libsoup-3.0-0 libjavascriptcoregtk-4.1-0 libmspack0 libsecret-1-0 xvfb
+  apt-get install -y libwebkit2gtk-4.1-0 libsoup-3.0-0 libjavascriptcoregtk-4.1-0 libmspack0 libsecret-1-0 libopengl0 libglu1-mesa xvfb
   # laminar la placa N (desde una carpeta vacía: deja .log y result.json)
   xvfb-run -a /opt/elegooslicer/squashfs-root/AppRun --slice N --outputdir . --export-3mf laminado.3mf proyecto.3mf
   ```

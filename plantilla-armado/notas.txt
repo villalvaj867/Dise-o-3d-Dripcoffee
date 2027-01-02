@@ -1,0 +1,12 @@
+# Perfil
+Base: 0.28mm Extra Draft de fábrica (CC2)
+Líneas de 0,5 y 0,6 mm, caudal de fábrica
+Pared hueca 5,2: 4 líneas + tabiques a 45°
+Placa y raíz de la pared macizas (16 capas)
+Boquilla 220 °C: une mejor las capas
+# Qué vigilar
+Primera capa bien pegada en las 6 piezas
+Canal limpio, sin hilos ni rebabas
+# Antes del kit
+Imprimir la prueba de 1 L (24 min)
+y meter un retazo de tu melamina
