@@ -64,6 +64,12 @@ Para piezas nuevas sigue `.claude/skills/diseno-accesorio-cafe/SKILL.md`.
   - Bóveda 4,6 L, 3,3 L hasta la boca del conducto: ≈ 2200–2500 monedas de 25 (empaque 55–62 % supuesto), ≈ 13 kg.
   - Aprendido: estrías de canto vivo → onda suave de 15 mm de paso: el cuerpo bajó de 15 h 20 a 11 h 06; comprobar en la hoja que no queden paredes finas junto a los pestillos (había 0,6 mm, ahora 10).
 
+- **Soporte para carrete de 5 kg** (`soporte-carrete-5kg/`, 2027-01-02, laminado, sin imprimir; uso de taller, sin BRAND.md): cuna de dos rodillos para el Elegoo Rapid PLA+ de 5 kg que el usuario va a comprar; el carrete rueda sobre sus bordes, sin eje, a 20 mm de la mesa. Base de una pieza 201 × 207 × 32, 4 mitades de rodillo Ø34 (guía Ø44), 2 uniones roscadas, 4 rodamientos 608 (**por comprar**) o los 4 casquillos provisionales de la misma placa.
+  - Medidas del carrete: Ø300 (soporte de Elegoo), 5,602 kg lleno / 0,602 vacío (Open Filament Database), ancho 156 y hueco 32 (Nexprint, «aproximadas»): **sin medir**. Admite Ø190–350 y anchos hasta 166; también el de 1 kg.
+  - Calculado, sin probar: 17 N por apoyo, 1,3 MPa en el muñón (≈ 20 veces el peso del carrete con 25 MPa entre capas supuestos); hay que inclinarlo 26–30° para volcarlo; tirar del hilo cuesta ≈ 0,1 N con 608 y ≈ 5 N con casquillos (roce 0,3 supuesto). Si falla un muñón, el rodillo baja 4 mm a la mesa.
+  - `soporte.py` (modelo y comprobaciones) + `construir.sh [--laminar] [PETG|PLA]` → `Soporte-Carrete-5kg-{PETG,PLA}-CC2.3mf` y `gcode/`: 356 capas × 0,28, 144,7 g, PETG 4 h 32, PLA 3 h 38, sin soportes. Presets de fábrica de la CC2 (proceso 0.28 Extra Draft; «Elegoo PETG» 250 °C 11 mm³/s / «Elegoo PLA»). `render_fotos.sh`, `hoja_impresion_soporte.png`.
+  - Aprendido: mirar en el G-code las secciones que cargan: el muñón Ø7,8 salía hueco con 3 paredes → `--modificador` con relleno 100 % solo ahí y 40 % bajo los asientos (+27 min). Capa 0,28 pide 0,35 de holgura en la rosca.
+
 ## Proyectos en pausa
 - **Cortador/plegador de filtros V60 02 → UFO** (pausado 2026-12-20 por falta de medidas): base con bolsillo del V60 02 aplanado + tapa con bisagra M3 y ranura guía para cúter (canal bajo la ranura para no rayar el PETG) + pieza de plegado. Geometría: aplanado, un cono de 60° da 90° entre bordes y uno de 80° unos 116° (desplegado 180° vs 231°): un V60 no alcanza para un filtro UFO idéntico, hay que acortarlo y plegarlo (cf. método de Rogue Wave: doblar la punta ~4 cm y rasgar la costura hasta ~3 cm del borde). Para retomarlo faltan, con regla: bordes rectos, boca y tira de costura del filtro UFO (el usuario tiene filtros UFO con costura que se dobla) y del V60 02; Ø interior del borde y altura interior del gotero UFO. Primer entregable: plantilla de papel 1:1.
 
@@ -93,7 +99,8 @@ Los puntos 2 y 3 se dicen **directamente en el mensaje del chat**, no en un arch
 - `herramientas/check_pieza.py pieza.stl` — estanqueidad, no-manifold, cuerpos, voladizo > 45°, apoyo, peso.
 - `herramientas/check_limpieza.py pieza.stl 2` — recovecos donde no entra un cepillo de Ø4 y cámaras cerradas (voxeliza por cortes desde 2026-12-23: segundos también en piezas grandes; calibrado con la Meseta v3.2).
 - `herramientas/extraer_3mf.py proyecto.3mf carpeta [filtro]` — saca las mallas de un 3MF a STL sin tocar vértices.
-- `herramientas/proyecto_3mf.py ref.3mf salida.3mf --placa ... pieza.stl@x,y ...` — proyecto ElegooSlicer con el perfil de un 3MF probado (`--ajuste clave=valor` para cambios mínimos; varias placas repitiendo `--placa` y `pieza.stl@x,y#2`; `--objeto N:clave=valor` y `--bloqueador N:bloque.stl` por pieza).
+- `herramientas/proyecto_3mf.py ref.3mf salida.3mf --placa ... pieza.stl@x,y ...` — proyecto ElegooSlicer con el perfil de un 3MF probado (`--ajuste clave=valor` para cambios mínimos; varias placas repitiendo `--placa` y `pieza.stl@x,y#2`; `--objeto N:clave=valor`, `--bloqueador N:bloque.stl` y `--modificador N:zona.stl:clave=valor` por pieza).
+- `herramientas/perfil_fabrica.py proyecto.3mf --proceso "0.28mm Extra Draft @Elegoo CC2 0.4 nozzle" --filamento "Elegoo PETG @ECC2"` — pone presets de fábrica resueltos sobre un proyecto (copiada tal cual de la rama affectionate-allen).
 
 ## Herramientas (entorno cloud)
 `pip install -r requirements.txt` · `apt-get install -y openscad xvfb`

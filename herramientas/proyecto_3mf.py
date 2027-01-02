@@ -11,6 +11,8 @@ Uso:
   --bloqueador añade a la pieza N (0 = la primera) un bloqueador de soporte; el STL va en las mismas
     coordenadas que el STL de la pieza (se mueve con ella).
   --objeto N:clave=valor cambia un ajuste solo para la pieza N (p. ej. enable_support=0).
+  --modificador N:zona.stl:clave=valor[,clave=valor] cambia ajustes solo dentro de esa zona de la pieza N
+    (p. ej. sparse_infill_density=100% en un eje); el STL va en las coordenadas del STL de la pieza.
   Varias placas: repetir --placa "Nombre" en orden y añadir #P a la pieza (pieza.stl@x,y#2 = placa 2).
   (x, y = centro de la pieza en su cama, mm; la pieza se apoya en z = 0)
 
@@ -49,6 +51,7 @@ def main():
     ap.add_argument("--perfil", default=None)
     ap.add_argument("--bloqueador", action="append", default=[])
     ap.add_argument("--objeto", action="append", default=[])
+    ap.add_argument("--modificador", action="append", default=[])
     ap.add_argument("piezas", nargs="+")
     a = ap.parse_args()
 
@@ -76,6 +79,12 @@ def main():
         k, v = kv.split("=", 1)
         assert k in ajustes, f"clave inexistente en el perfil: {k}"
         por_obj.setdefault(int(n), []).append((k, v))
+    modif = {}
+    for o in a.modificador:
+        n, ruta_m, kvs = o.split(":", 2)
+        pares = [kv.split("=", 1) for kv in kvs.split(",")]
+        assert all(k in ajustes for k, _ in pares), f"clave inexistente en el perfil: {kvs}"
+        modif.setdefault(int(n), []).append((ruta_m, pares))
     placas = a.placa or [""]
     cols = int(np.ceil(np.sqrt(len(placas))))                  # rejilla de placas del slicer: paso 1,2 × 256 mm
     en_placa = [[] for _ in placas]
@@ -98,6 +107,11 @@ def main():
         for j, rb in enumerate(bloq.get(k, [])):
             mb = trimesh.load(rb, process=False); mb.merge_vertices(); mb.apply_translation(mov)
             vols.append((sig + 1 + j, mb, "support_blocker", Path(rb).stem))
+        extra = {}
+        for rm, pares in modif.get(k, []):
+            mm = trimesh.load(rm, process=False); mm.merge_vertices(); mm.apply_translation(mov)
+            o = sig + len(vols); vols.append((o, mm, "modifier_part", Path(rm).stem))
+            extra[o] = "".join(f'      <metadata key="{c}" value="{v}"/>\n' for c, v in pares)
         oid = sig + len(vols); sig = oid + 1
         f = f"3D/Objects/{nombre}_{oid}.model"
         archivos[f] = malla_xml([(o, mm) for o, mm, _, _ in vols])
@@ -115,7 +129,7 @@ def main():
                        '      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n'
                        f'      <metadata key="source_file" value="{nm}.stl"/>\n'
                        f'      <metadata key="source_object_id" value="0"/>\n      <metadata key="source_volume_id" value="{j}"/>\n'
-                       '    </part>\n' for j, (o, _, st, nm) in enumerate(vols)) + '  </object>\n')
+                       f'{extra.get(o, "")}    </part>\n' for j, (o, _, st, nm) in enumerate(vols)) + '  </object>\n')
         inst.append((objetos_cfg, f'    <model_instance>\n      <metadata key="object_id" value="{oid}"/>\n'
                      f'      <metadata key="instance_id" value="0"/>\n      <metadata key="identify_id" value="{100 + k}"/>\n'
                      '    </model_instance>\n'))
