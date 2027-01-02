@@ -1,10 +1,10 @@
 """Mástil: soporte de dripper para la TIMEMORE Basic 3, con la función y la silueta de la Black Mirror Duo (ver FICHA.md).
 
-Núcleo      silla (abraza la balanza) · tramo ×2 (mástil Ø20) · remate · aro (recibe la base Ø107 del Vector) · perilla
-Accesorios  pie (apoya en la mesa: la balanza lee solo la taza) · disco (otros drippers) · bandeja · peine · cuna (Meseta)
+Núcleo      silla (abraza la balanza) · tramo ×2 (mástil Ø20) · remate · aro (cono del Vector sin base, y cualquier dripper con o sin base) · perilla
+Accesorios  pie (apoya en la mesa: la balanza lee solo la taza) · reductor (bases pequeñas) · bandeja · peine · cuna (Meseta)
 
 Norma del sistema (para todo accesorio nuevo): mástil Ø20 con ranuras en V cada 10 mm · manguito Ø20,4 · perilla Ø10 paso 2 cuya punta cónica
-entra en la ranura · asiento Ø108 × 3,4 en el aro · rosca Ø12 paso 2 en los extremos del mástil.
+entra en la ranura · asiento cónico Ø84 → Ø75 y cara plana Ø110 en el aro · rosca Ø12 paso 2 en los extremos del mástil.
 Ejes en uso: eje del mástil en x 0, y 0; frente = −Y; cara superior de la balanza en z 0, mesa en z −20. Uso: python3 mastil.py
 → stl/<pieza>.stl (orientación de impresión) y stl/uso/*.stl (montado y atrezo).
 """
@@ -109,17 +109,23 @@ def brazo(forma, h, hm=HM, zk=ZK, cuello=26, abajo=1.2, arriba=.7):
     s, q, pl = manguito(hm, zk); p = suave(unary_union([forma, pl]), conc=cuello)
     cart = cil(RE + 4, h - .01, h + 4, RE) ^ bloque(p.buffer(-arriba), h - .1, h + 5, 0)             # cartela de 45°, solo donde hay placa debajo
     return bloque(p, 0, h, arriba, abajo) + s + cart, q
-PISO, LAB = 4.0, 3.4                        # aro: grosor del piso y alto del labio
+PL, RA = 5.6, 55.0                          # aro: grosor y radio exterior
+RW, KW = 50.0, .22                         # nervio en cuña: dónde empieza y pendiente
+ASI = [(0, 42.0), (1.6, 40.4), (4.0, 39.0), (PL, 38.3)]      # asiento (hondo bajo la cara de arriba, radio): facetas a 45°, 30° y 23°. Convexo: cualquier cono apoya en redondo
 def aro():
-    R = RV + .5; c = unary_union([circ(0, -BR, R + 2.6), circ(0, 0, RE)]).convex_hull; m, q = brazo(c, PISO + LAB)     # planta en gota: los lados, donde apoya el dripper, quedan unidos al manguito
-    z = suave(c.difference(circ(0, -BR, R + .7)), conv=1.3); k = .42; cu = bloque(z, -60, 0, .7).transform(np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, k, 1, PISO + LAB + k * 46]], float))      # nervio en cuña a cada lado: sube hacia el manguito
-    m += cu ^ Manifold.cube([200, 200, HM]).translate([-100, -150, .0]) ^ bloque(c, 0, HM, 0, 1.2)
-    asiento = rev([(0, PISO), (R, PISO), (R, PISO + LAB - .6), (R + .7, PISO + LAB + .1), (R + .7, 90), (0, 90)]).translate([0, -BR, 0])
-    h = rev([(0, -1), (45.4, -1), (45.4, 0), (44.6, .8), (44.6, PISO - .8), (45.5, PISO + .1), (0, PISO + .1)]).translate([0, -BR, 0])
-    return m - asiento - h - q
-def disco():
-    R = RV + .1; e = PISO * 0 + LAB + 1.0; m = bloque(circ(0, 0, R), 0, e, .6, .6)
-    return m - rev([(0, -1), (33.1, -1), (33.1, 0), (32.5, .6), (32.5, e - 1.6), (34.2, e + .1), (0, e + .1)])
+    """Marco de impresión: la cara de arriba en la cama (z 0), el manguito hacia +z. En uso se da la vuelta: aro_uso()."""
+    c = unary_union([circ(0, -BR, RA), circ(0, 0, RE)]).convex_hull; m, q = brazo(c, PL, abajo=1.0)      # planta en gota: los lados quedan unidos al manguito
+    z = suave(c.difference(circ(0, -BR, RW)), conv=1.3); k = KW; cu = bloque(z, -60, 0, .7).transform(np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, k, 1, PL + k * 60]], float))      # nervio en cuña, por debajo: arriba no estorba nada
+    m += cu ^ bloque(c, 0, HM, 0, 1.0)
+    return m - rev([(0, -1), (ASI[0][1] + 1, -1)] + [(b, a) for a, b in ASI[:-1]] + [(ASI[-1][1], PL - .01), (ASI[-1][1], PL - .6), (ASI[-1][1] + .7, PL + .1), (ASI[-1][1] + .7, 90), (0, 90)][1:]).translate([0, -BR, 0]) - q
+FA = 265.0                                  # fase de la rosca de la perilla en el aro dado la vuelta
+def aro_uso(): return aro().rotate([0, 180, 0]).translate([0, 0, HM])
+def reductor():
+    """Anillo que cae en el asiento y deja el hueco en Ø56, para bases de menos de Ø86. Se imprime con la cara de arriba en la cama."""
+    return rev([(28.8, 0), (45.4, 0), (46, .6), (46, 3), (40.7, 3), (40.1, 3.6), (38.3, 6.7), (35.4, 6.7), (35.4, 3), (28, 3), (28, .8)])
+def apoyo_cono(perfil):
+    """Alto de la cara de arriba del aro sobre el pie de un cono de revolución apoyado en el asiento; perfil = [(z, radio), ...] creciente."""
+    z, r = np.array(perfil, float).T; p = [(np.interp(t, *np.array(ASI).T), t) for t in np.linspace(0, PL, 200)]; return min(np.interp(b, r, z) + t for b, t in p if r[0] < b < r[-1])
 def bandeja():
     c = circ(0, -56, 38); m, q = brazo(c, 9, 26, 12, 18); return m - rev([(0, 2), (33.4, 2), (35.8, 4.4), (35.8, 8.3), (36.6, 9.1), (0, 9.1)]).translate([0, -56, 0]) - q
 def peine():
@@ -146,16 +152,29 @@ def pantalla():
     seg(3, y, .8, .8)
     for x in (29, 37): dig(x, y)
     seg(34.9, y, .8, .8); return une(q)
-def vector(z):
-    a = np.linspace(0, 2 * np.pi, 288, endpoint=False)
-    base = rev([(0, .6), (48, .6), (50, 0), (53.1, 0), (53.5, .6), (52.5, 4.6), (51.5, 5.2), (24, 5.6), (21.5, 9), (0, 9)]) + rev([(24, 2), (24, -7), (29, -7), (31, -5), (34, 1), (34, 2)])
-    cono = rev([(0, 8), (20.5, 8), (26.5, 20), (32.5, 22), (52, 70.6), (0, 70.6)]); cos = []
+VEC = [(0, 16.5), (6, 16.5), (6.5, 19), (17, 21), (27, 25), (33.9, 30), (33.95, 34.1), (69.05, 49.5), (70.6, 50.2)]        # cono del Vector sin base, medido en fotos: nervios Ø68 → Ø100, unos 23,5° por lado
+def vector(z, base=False):                  # z = pie del cono (o de la base); alto total 76
+    cono = rev([(0, 6), (19, 6), (21, 17), (25, 27), (30.5, 34), (48.5, 70.6), (0, 70.6)]); cos = []
     for k in range(18):
-        g = Manifold.batch_hull([Manifold.cube([1.2, 5, .1], True).translate([0, 33, 23]), Manifold.cube([.8, 1, .1], True).translate([0, 32.6, 23.5]), Manifold.cube([.6, .6, .1], True).translate([0, 51.4, 69]), Manifold.cube([6, .6, .1], True).translate([0, 50.5, 69]), Manifold.cube([3, .6, .1], True).translate([0, 32, 23])]); cos.append(g.rotate([0, 0, 20 * k + 10]))
-    cuerpo = base + cono + une(cos); hueco = rev([(0, 8), (8, 8), (47.5, 76.1), (0, 76.1)]) + cil(10, -9, 9)
-    metal = rev([(44.5, 69.5), (52.6, 70.6), (53.5, 72), (53.5, 75.3), (52.9, 76), (47.5, 76), (8.6, 9), (6.6, 9)]) ; m = [cuerpo - hueco - rev([(40, 70.6), (60, 70.6), (60, 80), (40, 80)]), metal]
-    for k in range(24): m[1] += Manifold.batch_hull([Manifold.cube([1.6, .5, .1], True).translate([0, 13, 18]), Manifold.cube([2.4, .5, .1], True).translate([0, 40, 65]), Manifold.cube([1, .5, .1], True).translate([0, 10.6, 18]), Manifold.cube([1.2, .5, .1], True).translate([0, 37.4, 65])]).rotate([0, 0, 15 * k])
-    return [x.translate([0, -BR, z]) for x in m]
+        g = Manifold.batch_hull([Manifold.cube([5, 1, .1], True).translate([0, 33.5, 34]), Manifold.cube([5, 6, .1], True).translate([0, 29, 34]), Manifold.cube([5, 1, .1], True).translate([0, 48.9, 69]), Manifold.cube([5, 1, .1], True).translate([0, 46, 69])]); cos.append(g.rotate([0, 0, 20 * k + 10]))
+    c = cono + une(cos)
+    if base: c += rev([(0, .6), (48, .6), (50, 0), (53.1, 0), (53.5, .6), (52.5, 4.6), (51.5, 5.2), (24, 5.6), (21.5, 9), (0, 9)]) + rev([(24, 2), (24, -7), (29, -7), (31, -5), (34, 1), (34, 2)])
+    c = c - rev([(0, 8), (8, 8), (47.5, 76.1), (0, 76.1)]) - cil(10, -9, 9)
+    metal = rev([(44.5, 69.5), (52.6, 70.6), (53.5, 72), (53.5, 75.3), (52.9, 76), (47.5, 76), (8.6, 9), (6.6, 9)]) + (rev([(6.6, 0), (16, 0), (16.5, .5), (16.5, 6.5), (6.6, 6.5)]) if not base else Manifold())
+    for k in range(24): metal += Manifold.batch_hull([Manifold.cube([1.6, .5, .1], True).translate([0, 13, 18]), Manifold.cube([2.4, .5, .1], True).translate([0, 40, 65]), Manifold.cube([1, .5, .1], True).translate([0, 10.6, 18]), Manifold.cube([1.2, .5, .1], True).translate([0, 37.4, 65])]).rotate([0, 0, 15 * k])
+    return [x.translate([0, -BR, z]) for x in (c, metal)]
+def v60(z):                                 # dripper con base plana y asa (proporciones de un V60 02)
+    from shapely.geometry import LineString
+    t = np.linspace(0, 1, 40)[:, None]; p = [np.array(v, float) for v in ((40, 30), (100, 46), (96, 80), (58, 73))]
+    asa = LineString((1 - t) ** 3 * p[0] + 3 * t * (1 - t) ** 2 * p[1] + 3 * t * t * (1 - t) * p[2] + t ** 3 * p[3]).buffer(4)
+    a = Manifold.extrude(manifold3d.CrossSection([np.asarray(orient(asa).exterior.coords)[:-1]]), 9).translate([0, 0, -4.5]).rotate([90, 0, 0])
+    m = rev([(0, 0), (49, 0), (49, 3.5), (31, 5), (28, 9), (60, 80), (60, 84), (0, 84)]) + cil(26, -5, 1) + a - rev([(0, -6), (9, -6), (9, 3), (57.6, 84.2), (0, 84.2)]) - (cil(23.5, -6, 0) - cil(11, -6, 1)); return m.translate([0, -BR, z])
+ORI = [(0, 12), (66, 51)]
+def origami(z):                             # cono plisado sin base: 20 pliegues, boca Ø102, alto 66 (proporciones de un Origami S)
+    a = np.linspace(0, 2 * np.pi, 400, endpoint=False); f = lambda r, d: np.c_[(r + d * np.cos(20 * a)) * np.cos(a), (r + d * np.cos(20 * a)) * np.sin(a)]
+    def s(o):
+        C = manifold3d.CrossSection([f(11.25 - o, .75)]); k = (47.81 - o) / (11.25 - o); return Manifold.extrude(C, 66, 0, 0, (k, k))
+    return (s(0) - s(3).translate([0, 0, .01]) - cil(7, -1, 20)).translate([0, -BR, z])
 def jarra():                                # proporciones medidas en la foto oficial con la base de 107: cuerpo Ø103, alto ~95
     f = [(0, 0), (38, 0), (46, 3), (51, 12), (51.3, 20), (49, 32), (37.5, 84), (38.5, 92), (39.5, 95), (37, 95), (35.2, 84), (46.5, 32), (48.8, 20), (48.5, 13), (44, 5.5), (37, 3), (0, 3)]
     from shapely.geometry import LineString
@@ -167,10 +186,10 @@ def jarra():                                # proporciones medidas en la foto of
 def volteo(m, z): return m.rotate([180, 0, 0]).translate([0, 0, z])
 def mastil(n=2): t = tramo(); return [volteo(t, T + LT * (k + 1)) for k in range(n)] + [volteo(remate(), T + LT * n + 6)]
 FASE = 70.0                                 # giro con el que la rosca de la perilla casa en el montaje
-def en_mastil(m, k, giro=0, con=True, zk=ZK):  # k = n.º de ranura contando desde abajo; con = con su perilla
-    z = T + PI * (k + .5) - zk; L = SB + 1.5; p = perilla().rotate([0, 0, FASE]).rotate([90, 0, 0]).translate([0, SB + 1.5 + 9, zk]); o = [m] + ([p] if con else [])
+def en_mastil(m, k, giro=0, con=True, zk=ZK, fase=FASE):  # k = n.º de ranura contando desde abajo; con = con su perilla
+    z = T + PI * (k + .5) - zk; L = SB + 1.5; p = perilla().rotate([0, 0, fase]).rotate([90, 0, 0]).translate([0, SB + 1.5 + 9, zk]); o = [m] + ([p] if con else [])
     return [x.rotate([0, 0, giro]).translate([0, 0, z]) for x in o]
-PIEZAS = dict(silla=lambda: silla().rotate([180, 0, 0]), tramo=tramo, remate=remate, perilla=perilla, aro=aro, pie=pie, disco=disco, bandeja=bandeja, peine=peine, cuna=cuna)
+PIEZAS = dict(silla=lambda: silla().rotate([180, 0, 0]), tramo=tramo, remate=remate, perilla=perilla, aro=aro, pie=pie, reductor=reductor, bandeja=bandeja, peine=peine, cuna=cuna)
 def piso(m): b = m.bounding_box(); return m.translate([-(b[0] + b[3]) / 2, -(b[1] + b[4]) / 2, -b[2]])
 if __name__ == "__main__":
     (D / "stl/uso").mkdir(parents=True, exist_ok=True)

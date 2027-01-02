@@ -22,9 +22,9 @@ def resuelve(K, P, fijo, cargas):
     return o
 def caso(n):
     if n == "aro":
-        K, P, nc = malla(aro()); rr = np.hypot(P[:, 0], P[:, 1] + BR); se = (np.abs(P[:, 2] - PISO) < Z.h * .6) & (rr < RV) & (rr > 45); ap = se & (np.abs(P[:, 0]) > 46); at = se & (P[:, 1] > -BR + 46)
-        F = np.zeros_like(P); F[ap, 2] = -7 / ap.sum(); x, = resuelve(K, P, np.hypot(P[:, 0], P[:, 1]) < RM + HB + Z.h, [F]); b = -x[ap, 2].mean()
-        print(f"aro: {nc} cubos · el centro del dripper baja {b:.2f} mm y se inclina {np.degrees((b + x[at, 2].mean()) / 49):.2f}°")
+        K, P, nc = malla(aro()); rr = np.hypot(P[:, 0], P[:, 1] + BR); se = (P[:, 2] < PL) & (rr < 41.5)          # el dripper carga en todo el asiento (marco de impresión: +z es hacia abajo en uso)
+        F = np.zeros_like(P); F[se, 2] = 7 / se.sum(); x, = resuelve(K, P, np.hypot(P[:, 0], P[:, 1]) < RM + HB + Z.h, [F]); A = np.c_[np.ones(se.sum()), P[se, 0], P[se, 1] + BR]; c = np.linalg.lstsq(A, x[se, 2], rcond=None)[0]
+        print(f"aro: {nc} cubos · el centro del dripper baja {c[0]:.2f} mm y se inclina {np.degrees(np.hypot(*c[1:])):.2f}°")
     else:
         b = silla() if n == "silla" else pie(); H = 30; K, P, nc = malla(une([b, cil(RR, T - 14, T + 2), cil(RM - 1, T, T + H)]), lambda X: np.hypot(X[:, 0], X[:, 1]) < RM)
         fr = (P[:, 1] < YB - 50) & (P[:, 1] > YB - 79); tr = P[:, 1] > YB - 3
@@ -36,4 +36,4 @@ def caso(n):
         print(f"{n}: {nc} cubos · el mástil se inclina {np.degrees(gi):.2f}° (baja {gi*BR:.2f} mm el dripper) · con el aro girado 90°: {np.degrees(g2):.2f}°")
 if a[1:]: Z.h = float(a[1])
 if __name__ == "__main__":
-    I = np.pi * 8.6 ** 4 / 4; f = 546 * 95 / 1900 / I; print(f"mástil (viga, 95 mm): {np.degrees(f):.2f}°, baja {f*BR:.2f} mm el dripper") if a[0] == "aro" else None; caso(a[0])
+    I = np.pi * 8.6 ** 4 / 4; f = 546 * 130 / 1900 / I; print(f"mástil (viga, 130 mm): {np.degrees(f):.2f}°, baja {f*BR:.2f} mm el dripper") if a[0] == "aro" else None; caso(a[0])
