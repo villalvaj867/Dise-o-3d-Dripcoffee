@@ -6,5 +6,12 @@ linea-barra/gcode/*-laminado.3mf
 linea-barra/gcode/Estrato-x4-*
 hexaorden-cafe/estilos-filtros/stl/
 puente-dripper/stl/uso/
-# propuestas sin elegir: se rehacen con puente-dripper/construir.sh en 1 min
-puente-dripper/gcode/
+# del soporte de dripper solo se guarda el trípode (diseño finalizado); el resto se rehace con puente-dripper/construir_soporte.sh
+puente-dripper/gcode/*
+!puente-dripper/gcode/Soporte-tripode-PETG-CC2*
+mastil/stl/uso/
+# laminados de accesorios sueltos: se rehacen con mastil/construir.sh --laminar <pieza>
+mastil/gcode/Mastil-bandeja-*-laminado.3mf
+mastil/gcode/Mastil-cuna-*-laminado.3mf
+mastil/gcode/Mastil-peine-*-laminado.3mf
+mastil/gcode/Mastil-tramo-*-laminado.3mf

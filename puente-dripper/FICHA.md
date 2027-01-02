@@ -15,6 +15,11 @@ Pedido del 2026-12-31 / 2027-01-01: «un soporte de drippers universal, rentable
 ## Opciones consideradas
 Puente (elegido) · base de escurrido o estante para guardar (menos material, sin precio de referencia) · aro tipo Origami (solo cónicos: no es universal).
 
+## Trípode: DISEÑO FINALIZADO (el usuario lo cerró el 2027-01-02), sin imprimir
+Archivo de impresión: `gcode/Soporte-tripode-PETG-CC2.gcode` (+ `-laminado.3mf`), 460 capas × 0,20, 2 h 49 min, 49,8 g. Revisión: `hoja_impresion_tripode.png`.
+Patas largas opcionales: `gcode/Soporte-tripode_largo-PETG-CC2.gcode`, 2 h 28 min, 42,2 g. Borde de 4 mm en las tres patas (`--objeto` cuenta desde 0: la placa es la 0).
+Antes de venderlo: imprimir, medir bases de drippers reales y probar con agua caliente. El soporte en C queda sin usar.
+
 ## Ronda 2 (2027-01-02): diseños propios a partir de la comunidad → `propuestas_soporte.png`
 El usuario **descartó las tres formas de la ronda 1** («no, ninguno me gustó, mejor básate en ejemplos que ya haya hecho la comunidad»).
 

@@ -8,7 +8,7 @@ F=("${@:-}"); [ -n "${F[0]}" ] || F=(tripode c)
 [ $MOD = 0 ] || python3 soporte.py
 declare -A P=([tripode]="stl/tripode_placa.stl@128,150 stl/tripode_pata.stl@98,52 stl/tripode_pata.stl@128,52 stl/tripode_pata.stl@158,52"
               [tripode_largo]="stl/tripode_pata_larga.stl@98,128 stl/tripode_pata_larga.stl@128,128 stl/tripode_pata_larga.stl@158,128" [c]="stl/c.stl@128,128")
-declare -A AJ=([tripode]="--ajuste wall_loops=3 --objeto 2:brim_type=outer_only --objeto 2:brim_width=4 --objeto 3:brim_type=outer_only --objeto 3:brim_width=4 --objeto 4:brim_type=outer_only --objeto 4:brim_width=4 ${EXTRA:-}" [tripode_largo]="--ajuste wall_loops=3 --ajuste brim_type=outer_only --ajuste brim_width=4 ${EXTRA:-}" [c]="--ajuste wall_loops=2 ${EXTRA:-}")
+declare -A AJ=([tripode]="--ajuste wall_loops=3 --objeto 1:brim_type=outer_only --objeto 1:brim_width=4 --objeto 2:brim_type=outer_only --objeto 2:brim_width=4 --objeto 3:brim_type=outer_only --objeto 3:brim_width=4 ${EXTRA:-}" [tripode_largo]="--ajuste wall_loops=3 --ajuste brim_type=outer_only --ajuste brim_width=4 ${EXTRA:-}" [c]="--ajuste wall_loops=2 ${EXTRA:-}")
 hacer() { local n=$1 T; T=$(mktemp -d); local M="$PWD/Dripcoffee-Soporte-$n-PETG-CC2.3mf" G="$PWD/gcode"
   python3 ../herramientas/proyecto_3mf.py $REF "$M" --placa "Soporte $n" --color "#111111" ${AJ[$n]} ${P[$n]} >/dev/null
   (cd "$T" && xvfb-run -a /opt/elegooslicer/squashfs-root/AppRun --slice 1 --outputdir . --export-3mf laminado.3mf "$M" > log.txt 2>&1) || { echo "FALLO $n"; tail -5 "$T/log.txt"; return 1; }

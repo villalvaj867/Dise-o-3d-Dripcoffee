@@ -9,3 +9,4 @@ bpy
 networkx
 rtree
 pyamg
+matplotlib
