@@ -25,5 +25,5 @@
 
 ## Estado
 - 2027-01-02: forma aprobada como producto de venta. `control.py` en orden.
-- Se vende en PETG. Primera tirada: una placa con dos 01 y dos 02 (`1-VENTA-01x2-y-02x2`), para ver qué talla se vende más. Sin placa piloto, por decisión del usuario.
+- Versión final (2027-01-02). Se vende en PETG. Primera tirada: una placa con dos 01 y dos 02 (`1-VENTA-01x2-y-02x2`), para ver qué talla se vende más. Sin placa piloto, por decisión del usuario.
 - Pendiente: imprimirla y probarla con filtros 01 y 02 reales antes de entregar.
