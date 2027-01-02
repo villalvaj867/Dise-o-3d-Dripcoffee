@@ -40,6 +40,14 @@
       "material": "sin confirmar (aprobado en PLA)",
       "resultado": "no sirve en uso",
       "notas": "Fecha = la del reporte. Las tarjetas quedan muy expuestas y se caen al toparlo cuando se empaca rápido; el soporte se mueve. Reemplazo: empaque/tarjetero-caja."
+    },
+    {
+      "fecha": "2027-01-02",
+      "pieza": "Panel HexaOrden de ampliación (se acopla a los paneles ya puestos)",
+      "gcode": "no está en el repositorio (lo tiene el usuario)",
+      "material": "PLA",
+      "resultado": "bien",
+      "notas": "APROBADO por el usuario: «quedó muy bien». Es la fecha del aviso, no la de impresión. Falta traer el archivo a Panel-Final-PLA."
     }
   ]
 }
