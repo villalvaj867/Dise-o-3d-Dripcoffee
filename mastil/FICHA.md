@@ -32,6 +32,7 @@ Con la silla, la bebida final se sabe al terminar: tarar, quitar el dripper y su
 | Placa | Piezas | Tiempo · material |
 |---|---|---|
 | `nucleo` | silla, 2 tramos, remate, aro, perilla | 5 h 08 · 100 g |
+| `aro` | prueba de ajuste: aro + perilla, idénticos a los del núcleo | 1 h 51 · 35 g |
 | `pie` | base de mesa (usa el mismo mástil y aro) | 1 h 52 · 37 g |
 | `reductor` | anillo para bases de Ø60 a Ø84 | 38 min · 12 g |
 | `bandeja` | bandeja de dosis Ø72 + perilla | 1 h 20 · 26 g |
