@@ -17,7 +17,7 @@ GAN = [(47, 106), (71, 145), (95, 184), (119, 223)]       # ganchos (r, z), del 
 ALT = [46, 68, 90, 111]                                   # cuánto antes del gancho se separa cada línea
 TAL = 158.0                                               # alto del tallo central
 HS = 4.5; R_G, E_G = 42.0, 6.0                            # ranura del plato; plato giratorio
-R_B, H_B = 70.0, 18.0                                     # base
+R_B, H_B = 70.0, 20.0                                     # base
 R_E, FL = 5.5, 3.85                                        # eje: radio y media altura entre planos (acostado: 45° máx.)
 PASO, PROF, HOL = 2.0, .75, .25                           # rosca de la casa
 
@@ -82,7 +82,8 @@ def base():
     z3 = -E_G - 6.6; m -= cil(R_G + .6, -E_G - .6, 1, n=192) + cil(11, -E_G - 4.0, 0) + cil(5.2, zb - 1, 0) + cil(10.5, z3 - 5.3, z3, 5.2) + cil(10.5, zb - 1, z3 - 5.29)
     return m + (cil(37, -E_G - 1, -E_G) - cil(35, -E_G - 2, 1))                                         # pista fina: gira sobre un anillo
 def tuerca():                                             # cierra contra el hombro del eje, no contra la base: no frena el giro
-    zt = -E_G - 7.0; return cil(9.9, zt - 4.8, zt, 5.1) - rosca(4.0, 9, HOL).translate([0, 0, zt - 6.8]) - Manifold.cube([30, 2.2, 2.4], True).translate([0, 0, zt - 4.8])
+    zt = -E_G - 7.0; m = cil(9.9, zt - 4.8, zt, 5.1) + cil(9.9, zt - 6.8, zt - 4.79)                # la ranura para la moneda queda por debajo de la punta del eje
+    return m - rosca(4.0, 11, HOL).translate([0, 0, zt - 8.8]) - Manifold.cube([30, 2.4, 3.0], True).translate([0, 0, zt - 6.8])
 
 def montaje(g=0.0):
     w = rama().translate([0, 0, -E / 2]).rotate([90, 0, 0]); o = {f"rama_{i}": w.rotate([0, 0, i * 360 / N + g]) for i in range(N)}
