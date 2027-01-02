@@ -8,9 +8,9 @@ python3 $J/perfil_rapido.py "Elegoo $MAT @ECC2" $J/perfil_rapido_$MAT.json >/dev
 O=(); for i in 0 1 2 14; do O+=(--objeto $i:layer_height=0.28); done                                  # piezas grandes: capa gruesa
 O+=(--objeto 0:bottom_shell_layers=6 --objeto 1:sparse_infill_density=12%)
 for i in 0 2 3 8 9 10 11 12 13 $(seq 15 29); do O+=(--objeto $i:wall_loops=3); done
-# el color de cada placa es el del esquema A; en el B se cambian azul y negro (1 y 5 en negro, 3 en azul)
-python3 herramientas/proyecto_3mf.py orbita/Dripcoffee-Orbita-NEGRO-CC2.3mf $P --perfil $J/perfil_rapido_$MAT.json --color "#1B3FA8" "${O[@]}" \
-  --placa "1 Caja (azul)" --placa "2 Placa (blanco)" --placa "3 Bandeja, puente, engranajes 37 y 29 (negro)" --placa "4 Rueda, engranaje 41 y manivela (naranja)" \
+# colores elegidos por el usuario (2027-01-02): caja y cubierta en negro
+python3 herramientas/proyecto_3mf.py orbita/Dripcoffee-Orbita-NEGRO-CC2.3mf $P --perfil $J/perfil_rapido_$MAT.json --color "#17181B" "${O[@]}" \
+  --placa "1 Caja (negro)" --placa "2 Placa (blanco)" --placa "3 Bandeja, puente, engranajes 37 y 29 (negro)" --placa "4 Rueda, engranaje 41 y manivela (naranja)" \
   --placa "5 Cerrojo, llave, engranaje 43 y piñones (azul)" --placa "6 Trasera, paleta, tapones y tornillos (blanco)" \
   $s/caja.stl@128,142#1 $s/placa.stl@126,133#2 \
   $s/bandeja.stl@126,137#3 $s/puente.stl@126,97#3 $s/engranaje_37.stl@101,184#3 $s/engranaje_29.stl@151,183#3 \
@@ -20,7 +20,7 @@ python3 herramientas/proyecto_3mf.py orbita/Dripcoffee-Orbita-NEGRO-CC2.3mf $P -
   $s/tornillo_eje_x4.stl@12.3,63.4#6 $s/tornillo_eje_x4.stl@63.1,62.3#6 $s/tornillo_eje_x4.stl@198.3,36.7#6 $s/tornillo_eje_x4.stl@83.6,60.8#6 \
   $s/tornillo_ban_x5.stl@103.3,58.3#6 $s/tornillo_ban_x5.stl@16,78.2#6 $s/tornillo_ban_x5.stl@216.9,36.9#6 $s/tornillo_ban_x5.stl@239.4,37.1#6 $s/tornillo_ban_x5.stl@152.4,57.6#6 \
   $s/tornillo_pinon.stl@173.7,54.3#6 $s/tornillo_manivela.stl@203.3,51.4#6 | tail -3
-N=(x Caja-AZUL Placa-BLANCO Bandeja-NEGRO Rueda-NARANJA Cerrojo-llave-AZUL Trasera-tornillos-BLANCO)
+N=(x Caja-NEGRO Placa-BLANCO Bandeja-NEGRO Rueda-NARANJA Cerrojo-llave-AZUL Trasera-tornillos-BLANCO)
 lam() { t=$(mktemp -d); (cd "$t" && xvfb-run -a /opt/elegooslicer/squashfs-root/AppRun --slice $1 --outputdir . "$A/$P" > log.txt 2>&1) || { echo "FALLO placa $1"; tail -5 "$t/log.txt"; return 1; }
   g=$J/gcode/Clasificadora-$1-${N[$1]}-$MAT-CC2.gcode; cp "$t/plate_$1.gcode" "$g"; rm -rf "$t"; python3 herramientas/check_gcode.py "$g" | sed 's/^ */  /'; }
 L=${@:-1 2 3 4 5 6}

@@ -1,9 +1,8 @@
 """Piezas en posición de uso para scripts/render_producto.py. Uso: python3 escena.py carpeta [--sin a,b] [--monedas] [--abierta]"""
-import sys, os
+import sys
 from clasificadora import *
 AZ, NE, BL, NA = "#1B3FA8", "#17181B", "#F3F2EE", "#FF5A0A"                                     # los cuatro filamentos disponibles
-if os.environ.get("ESQUEMA", "A") == "B": AZ, NE = NE, AZ                                     # B: caja negra y bandeja azul
-COL = {"caja": AZ, "cerrojo": AZ, "llave": AZ, "pinonL": AZ, "pinonR": AZ, "engranaje_43": AZ, "placa": BL, "trasera": BL, "tornillo": BL, "paleta": BL, "tapon": BL,
+COL = {"caja": NE, "cerrojo": AZ, "llave": AZ, "pinonL": AZ, "pinonR": AZ, "engranaje_43": AZ, "placa": BL, "trasera": BL, "tornillo": BL, "paleta": BL, "tapon": BL,
        "bandeja": NE, "puente": NE, "engranaje_37": NE, "engranaje_29": NE, "rueda": NA, "engranaje_41": NA, "manivela": NA, "moneda": "#85878C"}
 MET = {1: "#A8512A", 4: "#B8892B"}                                # 1 ctvo cobre, 1 dólar dorado; las demás, plata
 color = lambda n: MET.get(int(n[-1]), COL["moneda"]) if n.startswith("moneda") else COL.get(n) or COL[n.split("_")[0]]     # moneda_*_tipo

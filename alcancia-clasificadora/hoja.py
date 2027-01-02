@@ -5,8 +5,8 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection
 D = Path(__file__).resolve().parent
-COL = {1: "#1B3FA8", 2: "#8D8A82", 3: "#17181B", 4: "#FF5A0A", 5: "#1B3FA8", 6: "#8D8A82"}
-PAP = {1: "azul", 2: "blanco", 3: "negro", 4: "naranja", 5: "azul", 6: "blanco"}
+COL = {1: "#17181B", 2: "#8D8A82", 3: "#17181B", 4: "#FF5A0A", 5: "#1B3FA8", 6: "#8D8A82"}
+PAP = {1: "negro", 2: "blanco", 3: "negro", 4: "naranja", 5: "azul", 6: "blanco"}
 
 
 def leer(f):
