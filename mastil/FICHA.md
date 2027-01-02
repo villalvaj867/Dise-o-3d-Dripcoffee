@@ -31,16 +31,16 @@ Con la silla, la bebida final se sabe al terminar: tarar, quitar el dripper y su
 ## Piezas
 | Placa | Piezas | Tiempo · material |
 |---|---|---|
-| `nucleo` | silla, 2 tramos, remate, aro, perilla | 5 h 08 · 100 g |
-| `aro` | prueba de ajuste: aro + perilla, idénticos a los del núcleo | 1 h 51 · 35 g |
-| `pie` | base de mesa (usa el mismo mástil y aro) | 1 h 52 · 37 g |
-| `reductor` | anillo para bases de Ø60 a Ø84 | 38 min · 12 g |
-| `bandeja` | bandeja de dosis Ø72 + perilla | 1 h 20 · 26 g |
-| `peine` | 3 utensilios (ranuras 13 / 7 / 9,5) + perilla | 1 h 01 · 18 g |
-| `cuna` | guarda la Meseta V60 + perilla | 1 h 04 · 19 g |
-| `tramo` | 80 mm más de mástil | 1 h 09 · 16 g |
+| `nucleo` | silla, 2 tramos, remate, aro, perilla | 5 h 43 · 102 g |
+| `aro` | prueba de ajuste a capa 0,20: aro + perilla, mismas mallas que el núcleo | 1 h 51 · 35 g |
+| `pie` | base de mesa (usa el mismo mástil y aro) | 2 h 04 · 38 g |
+| `reductor` | anillo para bases de Ø60 a Ø84 | 42 min · 13 g |
+| `bandeja` | bandeja de dosis Ø72 + perilla | 1 h 30 · 26 g |
+| `peine` | 3 utensilios (ranuras 13 / 7 / 9,5) + perilla | 1 h 10 · 18 g |
+| `cuna` | guarda la Meseta V60 + perilla | 1 h 13 · 20 g |
+| `tramo` | 80 mm más de mástil | 1 h 25 · 16 g |
 
-Perfil PETG rápido de la Órbita (0,20, 6 mm³/s), 3 paredes, mástil y perillas 5, sin planchado (caía en caras ocultas: −9 min), borde de 4 mm en los tramos.
+**Versión de venta: capa 0,16** (2027-01-02, pedida por el usuario; a 0,20 el núcleo tardaba 5 h 08, a 0,12 con pared a 40 mm/s, 8 h 01). Resto, el perfil PETG rápido de la Órbita (6 mm³/s), pieles 5/4, 3 paredes, mástil y perillas 5, sin planchado (caía en caras ocultas: −9 min), borde de 4 mm en los tramos.
 Subir el caudal a 10 mm³/s solo ahorraba 20 min en silla + aro: se deja el probado.
 
 ## Medidas de los objetos reales

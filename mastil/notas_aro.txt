@@ -1,7 +1,7 @@
 #Qué es
 Prueba de ajuste: solo el aro y su perilla
-Mismas piezas y perfil que la placa del núcleo
-Si encaja, el aro ya es el definitivo
+Mismas mallas que el núcleo, a capa 0,20
+Si encaja, el aro ya se puede usar
 #Qué vigilar
 Asiento liso, sin hilos en el borde
 La perilla enrosca a mano, sin forzar
