@@ -56,6 +56,14 @@
       "material": "PLA (supuesto: el del perfil)",
       "resultado": "mal",
       "notas": "Según el usuario (2026-12-31): se imprimió mal, los filtros se caen al frente y caben muy pocos. Sin foto ni detalle del defecto. La sustituye la K3 (juego/filtros_k3.py). Fecha aproximada."
+    },
+    {
+      "fecha": "2027-01-02",
+      "pieza": "Plantilla de armado, melamina 15 mm (4 L + 2 T)",
+      "gcode": "plantilla-armado/gcode/Plantilla-armado-KIT-x6-PLA-CC2.gcode",
+      "material": "PLA (supuesto: el del perfil)",
+      "resultado": "bien",
+      "notas": "Según el usuario: «están muy bien». Sin detalle del ajuste con la melamina ni de la fuerza. Fecha aproximada."
     }
   ]
 }
