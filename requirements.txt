@@ -6,3 +6,6 @@ shapely
 scipy
 numpy-stl
 bpy
+networkx
+rtree
+pyamg

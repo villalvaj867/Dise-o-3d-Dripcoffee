@@ -1,0 +1,4 @@
+# forma | baja con 1,2 kg | empujón a 150 mm de alto que lo vuelca (1 kg arriba) | 3 N de lado | 3 N al frente   (rigidez.py y puente.py)
+cinta|0,40 mm|2,7 N|0,27 mm|0,04 mm
+boveda|0,17 mm|3,5 N|0,15 mm|0,07 mm
+biombo|0,21 mm|3,2 N|0,02 mm|0,00 mm

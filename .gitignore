@@ -5,3 +5,6 @@ linea-barra/stl/uso/
 linea-barra/gcode/*-laminado.3mf
 linea-barra/gcode/Estrato-x4-*
 hexaorden-cafe/estilos-filtros/stl/
+puente-dripper/stl/uso/
+# propuestas sin elegir: se rehacen con puente-dripper/construir.sh en 1 min
+puente-dripper/gcode/
