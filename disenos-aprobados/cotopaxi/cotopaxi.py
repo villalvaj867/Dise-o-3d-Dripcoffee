@@ -42,7 +42,8 @@ def nieve(rumbo):
     p, q = find_peaks(T, distance=12, prominence=40); o = abs(p - c) < 80; p = np.sort(p[o][np.argsort(-q["prominences"][o])[:PUNTAS]]); m = t[np.arange(c - 90, c + 90) % 360].mean()
     f = lambda i: float(np.clip(RM + ESC / 1000 * (FORMA * (t[i % 360] - m) + LARGO * d[i % 360]), *RL)); V = [p[0]]
     for a, b in zip(p, p[1:]): V += [a + SEP + int(T[a + SEP:b - SEP + 1].argmin()), b]
-    return [(-(i - c) / 2, f(i)) for i in V][::-1]
+    N = [(-(i - c) / 2, f(i)) for i in V][::-1]; h = lambda k: N[k][1] * np.cos(np.radians(N[k][0])); i, j = sorted(range(1, len(N), 2), key=h)[:2]
+    N[i] = (N[i][0], h(j) / np.cos(np.radians(N[i][0]))); return N        # los dos picos de roca más altos acaban a la vez: uno solo no se enfría entre capa y capa
 def roca(r, rumbo, s=1):
     """Cara de la pieza: sigue a 45° el borde del papel, de la línea de nieve a la base. s = -1 para la de atrás."""
     q = r / 128; H = r + ZS + TAPA * 2**.5; X = XB * q; e = RM * q / 2**.5; N = [(u * q * np.sin(np.radians(a)), r + ZS - u * q * np.cos(np.radians(a))) for a, u in nieve(rumbo)]

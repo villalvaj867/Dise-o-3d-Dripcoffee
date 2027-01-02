@@ -1,5 +1,5 @@
-"""Control de calidad del Cotopaxi: comprueba modelo y G-code contra los requisitos de la casa y de uso.  Uso: python3 control.py  (≈ 40 s)
-Cada línea dice OK o FALLA; termina con error si algo falla. Son cálculos y lecturas del laminado: no sustituyen a la impresión de la placa piloto."""
+"""Control de calidad del Cotopaxi: comprueba modelo y G-code contra los requisitos de la casa, de uso y de acabado.  Uso: python3 control.py  (≈ 15 s)
+Cada línea dice OK o FALLA; termina con error si algo falla. Son cálculos y lecturas del laminado: no sustituyen a una impresión."""
 import re, sys
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
@@ -9,8 +9,10 @@ from shapely.geometry import LineString, Point, Polygon
 import cotopaxi as c
 D = Path(__file__).parent; MAL = []
 SIGMA, HOJA = 20.0, 1.4              # MPa entre capas (supuesto prudente para PLA y PETG); gramos por filtro (supuesto)
-N_MIN, ANG_MIN, ENFRIA = 9.0, 20.0, 4.0   # fuerza mínima en la punta de un pico; inclinación antes de volcar; segundos por capa
-PLACAS = {"1-PILOTO-01-y-02": 2, "2-PRODUCCION-02-x4": 4, "3-PRODUCCION-01-x5": 5}
+N_MIN, ANG_MIN = 9.0, 20.0           # fuerza mínima en la punta de un pico; inclinación antes de volcar
+SUBE = .0262                         # mm/s: lo más deprisa que ha crecido una pieza en PETG que salió «perfecta» (tope de seguro: 0,20 mm cada 7,8 s)
+BOQUILLA = np.array([0., -1.5])      # el G-code lleva restado el desfase de la boquilla (extruder_offset)
+PLACAS = {l.split()[0]: [(p.split("@")[0], *map(float, (p.split("@")[1] + ",0").split(",")[:3])) for p in l.split()[1:]] for l in (D / "placas.txt").read_text().splitlines() if l.strip()}
 
 
 def di(ok, txt): MAL.extend([] if ok else [txt]); print("OK   " if ok else "FALLA", txt, flush=True)
@@ -36,39 +38,51 @@ def modelo(t):
     mp, mh = 52. if t == "01" else 70., 100 * HOJA; zc = (g.center_mass[2] * mp + float(c.tri(h).center_mass[2]) * mh) / (mp + mh); a = np.degrees(np.arctan(e[1] / 2 / zc)); L.append((a > ANG_MIN, f"{t} con 100 filtros aguanta {a:.0f}° de inclinación antes de volcar"))
     F = picos(t); L.append((min(F) > N_MIN, f"{t} pico más débil: {min(F):.1f} N en la punta (mediana {np.median(F):.0f} N, a {SIGMA:.0f} MPa entre capas)")); return L
 def leer(f):
-    x = y = z = lz = F = 0.; tipo = ""; nueva = False; S = []; T = Counter(); ret = 0; ymin = 999.
+    """Arranques de pared exterior, segundos por capa, retracciones, lo más cerca del frente, y tramos largos de pared exterior (z, x0, y0, x1, y1, ancho)."""
+    x = y = z = lz = F = w = 0.; tipo = ""; nueva = False; S = []; T = Counter(); ret = 0; ymin = 999.; E = []
     for l in open(f):
-        if l.startswith(";TYPE:"): tipo = l[6:].strip(); nueva = True; continue
-        if l.startswith(";Z:"): lz = float(l[3:]); continue
+        if l[0] == ";":
+            if l.startswith(";TYPE:"): tipo = l[6:].strip(); nueva = True
+            elif l.startswith(";Z:"): lz = float(l[3:])
+            elif l.startswith(";WIDTH:"): w = float(l[7:])
+            continue
         if not l.startswith(("G0 ", "G1 ")): continue
         p = {q[0]: float(q[1:]) for q in l.split(";")[0].split()[1:] if re.match(r"^[XYZEF]-?[\d.]+$", q)}; nx, ny, F, de = p.get("X", x), p.get("Y", y), p.get("F", F), p.get("E", 0.); d = np.hypot(nx - x, ny - y)
         if de > 0 and d > 0:
-            if nueva and tipo == "Outer wall" and lz > .5: S.append((lz, x, y))
+            if tipo == "Outer wall" and lz > .5:
+                if nueva: S.append((lz, x, y))
+                if d > 1.5: E.append((lz, x, y, nx, ny, w))
             if lz > .1 and tipo != "Custom": ymin = min(ymin, y, ny)
             nueva = False
         elif d or de < 0: nueva = True; ret += de < 0 and not d
         if d and F: T[lz] += d / F * 60
         x, y = nx, ny
-    return S, T, ret, ymin
-def laminado(a):
-    n, m = a; f = D / f"gcode/Cotopaxi-{n}-{m}-CC2.gcode"; S, T, ret, ymin = leer(f); txt = f.read_text(); h, mi = map(int, re.search(r"normal mode\) = (\d+)h (\d+)m", txt).groups()); g = float(re.search(r"filament used .g. = ([\d.]+)", txt)[1]); u = PLACAS[n]; tu = (h * 60 + mi) / u
-    z = sorted(k for k in T if k > .5); H = z[-1]; pocas = sum(T[k] < ENFRIA for k in z); tope = 25 if "PILOTO" in n else 3
-    L = [(ymin >= 28, f"{n} {m}: {h} h {mi:02d} min, {g:.0f} g · por unidad {tu // 60:.0f} h {tu % 60:02.0f} min y {g / u:.0f} g · {H:.1f} mm, a {ymin:.0f} mm del frente · {ret} retracciones"),
-         (pocas <= tope, f"{n} {m}: {pocas} capas de menos de {ENFRIA:.0f} s (las puntas necesitan enfriar; en las placas de producción no deben pasar de 3)")]
-    if "PILOTO" in n:                                                                  # costuras: ninguna en mitad de una cara a la vista
-        v = 0
-        for t, cy in (("01", 75.), ("02", 150.)):
-            g = trimesh.load(D / f"stl/cotopaxi_{t}.stl"); g.apply_translation([128, cy, 0]); q = {}; lado = g.extents[1] / 2 - .6
-            for k, x, y in S:
-                if abs(y - cy) < lado or abs(y - cy) > lado + 2: continue
-                if k not in q: p = g.section([0, 0, 1], [0, 0, k - .1]); q[k] = np.concatenate([(lambda o: o[np.abs((np.degrees(np.diff(np.unwrap(np.arctan2(*np.diff(np.r_[o[-1:], o, o[:1]], axis=0).T[::-1]))))) ) > 25])(np.asarray(Polygon(d[:, :2]).simplify(.01).exterior.coords)[:-1]) for d in p.discrete])
-                v += np.hypot(*(q[k] - [x, y]).T).min() > 1.2
-        L.append((v <= 5, f"{n} {m}: {v} costuras en mitad de una cara a la vista, de {len(S)}"))
+    return np.array(S), T, ret, ymin, np.array(E)
+def esquinas(d):
+    """Vértices de un contorno donde gira más de 25°."""
+    o = np.asarray(Polygon(d[:, :2]).simplify(.01).exterior.coords)[:-1]; u, v = o - np.roll(o, 1, 0), np.roll(o, -1, 0) - o
+    return o[np.degrees(np.abs(np.arctan2(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0], (u * v).sum(1)))) > 25]
+def laminado(n):
+    f = D / f"gcode/Cotopaxi-{n}-PETG-CC2.gcode"; S, T, ret, ymin, E = leer(f); txt = f.read_text(); h, mi = map(int, re.search(r"normal mode\) = (\d+)h (\d+)m", txt).groups()); g = float(re.search(r"filament used .g. = ([\d.]+)", txt)[1]); u = len(PLACAS[n]); tu = (h * 60 + mi) / u
+    z = sorted(k for k in T if k > .5); sube = np.diff(z) / [T[k] for k in z[1:]]; r = np.array(z[1:])[sube > SUBE]; fin = z[-1] - r.min() + .12 if len(r) else 0
+    L = [(ymin >= 28, f"{n}: {h} h {mi:02d} min, {g:.0f} g · por unidad {tu // 60:.0f} h {tu % 60:02.0f} min y {g / u:.0f} g · {z[-1]:.1f} mm, a {ymin:.0f} mm del frente · {ret} retracciones"),
+         (fin <= 1.2, f"{n}: cada punta enfría como en las piezas que salieron perfectas, salvo los últimos {fin:.1f} mm ({len(r)} capas; tope 1,2 mm)")]
+    plano = []; ancho = set(); mal = esq = tot = 0
+    for t, cx, cy, gi in PLACAS[n]:
+        m = trimesh.load(D / f"stl/cotopaxi_{t}.stl"); hx, hy = m.extents[:2] / 2; a = np.radians(gi); R = np.array([[np.cos(a), np.sin(a)], [-np.sin(a), np.cos(a)]]); o = np.array([cx, cy]) + BOQUILLA; q = {}      # pasa del G-code al marco de la pieza
+        for s in (-1, 1):                                                              # la línea a la vista, capa a capa: siempre en el mismo plano y del mismo ancho
+            p, k = (E[:, 1:3] - o) @ R.T, (E[:, 3:5] - o) @ R.T; i = (abs(p[:, 1] * s - hy) < .6) & (abs(k[:, 1] * s - hy) < .6) & (abs(p[:, 0]) < hx) & (abs(p[:, 1] - k[:, 1]) < .05); plano.append(np.ptp(p[i, 1])); ancho |= set(E[i, 5].round(2))
+        P = (S[:, 1:] - o) @ R.T; i = (abs(abs(P[:, 1]) - hy) < .6) & (abs(P[:, 0]) < hx); tot += int(((abs(P) < [hx + 1, hy + 1]).all(1)).sum())
+        for k, x, y in np.c_[S[i, 0], P[i]]:                                           # costuras en las caras de delante y de detrás, lejos de un canto
+            if k not in q: q[k] = np.concatenate([esquinas(d) for d in m.section([0, 0, 1], [0, 0, k - .06]).discrete])
+            if not len(q[k]) or np.hypot(*(q[k] - [x, y]).T).min() > 1.2: e = abs(x) > hx - c.RE - .8; esq += e; mal += not e
+    L.append((max(plano) < .03 and len(ancho) == 1, f"{n}: la línea a la vista no se sale del plano más de {max(plano):.3f} mm en ninguna capa · ancho único {sorted(ancho)} mm"))
+    L.append((mal <= 10 * u, f"{n}: {mal} costuras en mitad de una cara, de {tot} ({esq} más junto a una esquina redonda de atrás)"))
     return L
 
 
 if __name__ == "__main__":
     with ProcessPoolExecutor() as ex:
-        A = [ex.submit(modelo, t) for t in ("01", "02")] + [ex.submit(laminado, (n, m)) for m in ("PLA", "PETG") for n in PLACAS]
+        A = [ex.submit(modelo, t) for t in ("01", "02")] + [ex.submit(laminado, n) for n in PLACAS]
         for a in A: [di(*q) for q in a.result()]
     print("\nTodo en orden." if not MAL else f"\n{len(MAL)} requisitos fallan."); sys.exit(bool(MAL))

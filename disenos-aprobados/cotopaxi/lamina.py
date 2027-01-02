@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 import cotopaxi as c
 D = Path(__file__).parent; TINTA, PIEDRA, FONDO, LATON = "#111111", "#5C5C58", "#F2F2F0", "#B39256"
 def f(peso, px): q = ImageFont.truetype(str(D.parents[1] / "marca/fuentes/Montserrat[wght].ttf"), px); q.set_variation_by_name(peso); return q
-MED = {"01": "189 × 44 × 81 mm", "02": "226 × 44 × 98 mm"}; PL = {"01": ("3-PRODUCCION-01-x5", 5), "02": ("2-PRODUCCION-02-x4", 4)}
+MED = {"01": "189 × 44 × 80 mm", "02": "226 × 44 × 96 mm"}; PL = {"01": ("3-PRODUCCION-01-x5", 5), "02": ("2-PRODUCCION-02-x4", 4)}
 def datos(t, m):
     n, u = PL[t]; g = (D / f"gcode/Cotopaxi-{n}-{m}-CC2.gcode").read_text(); a, b = map(int, re.search(r"normal mode\) = (\d+)h (\d+)m", g).groups()); x = round((a * 60 + b) / u); return f"{m}: {x // 60} h {x % 60:02d} min · {float(re.search(r'filament used .g. = ([0-9.]+)', g)[1]) / u:.0f} g"
 def foto(n, w, h, b=.5):
@@ -32,7 +32,7 @@ def producto():
     d.text((M, 182), "Soporte de mesa para filtros V60. La nieve baja por donde baja el glaciar.", font=f("Regular", 30), fill=PIEDRA)
     im.paste(foto("34", A, H), (M, y0)); im.paste(satelite(B, h), (x, y0)); im.paste(frente(B, h), (x, y0 + h + G)); im.paste(foto("duo", A, H2), (M, y1)); y = y1 - 6
     for t in ("01", "02"):
-        d.text((x, y), f"V60 {t}", font=f("Bold", 42), fill=TINTA); d.multiline_text((x, y + 62), f"{MED[t]}\n{datos(t, 'PLA')}\n{datos(t, 'PETG')}", font=f("SemiBold", 25), fill=PIEDRA, spacing=8); y += 186
+        d.text((x, y), f"V60 {t}", font=f("Bold", 42), fill=TINTA); d.multiline_text((x, y + 62), f"{MED[t]}\n{datos(t, 'PETG')}", font=f("SemiBold", 25), fill=PIEDRA, spacing=8); y += 162
     d.multiline_text((x, y + 2), "Cada punta está en el rumbo real de una\nlengua del glaciar; el largo está exagerado.\nDelante, la cara noroeste, hacia la laguna\nde Limpiopungo. Detrás, la cara sureste.", font=f("Regular", 26), fill=TINTA, spacing=8)
     d.text((x, y1 + H2), "Foto: 6-12-2025. Contiene datos Copernicus Sentinel modificados (2025)", font=f("Regular", 17), fill=PIEDRA, anchor="ls"); im.save(D / "lamina_cotopaxi.png"); print(im.size)
 if __name__ == "__main__": producto()
