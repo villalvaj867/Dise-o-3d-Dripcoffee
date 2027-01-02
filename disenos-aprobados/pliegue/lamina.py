@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
-D = Path(__file__).parent; TTF = D.parent / "marca/fuentes/Montserrat[wght].ttf"
+D = Path(__file__).parent; TTF = D.parents[1] / "marca/fuentes/Montserrat[wght].ttf"
 TINTA, PIEDRA, FONDO, LATON = "#111111", "#5C5C58", "#F2F2F0", "#B39256"
 def f(peso, px): q = ImageFont.truetype(str(TTF), px); q.set_variation_by_name(peso); return q
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 # Pliegue · plan
 
+> Movido a `disenos-aprobados/pliegue/` el 2027-01-02.
+
 **Meta:** soporte de mesa plisado para filtros V60, tallas 01 y 02, según `docs/superpowers/specs/2027-01-01-pliegue-filtros-v60-design.md`.
 **Cómo:** una lámina de 2 líneas de impresión que recorre el contorno plisado; se inclina y se corta con una superficie curva. La altura del borde tiene un solo máximo y un solo mínimo en el contorno: cada capa es una sola isla, sin saltos.
 **Ejecución:** en esta sesión, sin subagentes (decisión propia: pieza única y tareas encadenadas).
