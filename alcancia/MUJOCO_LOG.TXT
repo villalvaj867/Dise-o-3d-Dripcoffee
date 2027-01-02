@@ -1,2 +1,0 @@
-WARNING Fri Jan  1 23:15:24 2027: EPA: out of memory for faces on expanding polytope
-
