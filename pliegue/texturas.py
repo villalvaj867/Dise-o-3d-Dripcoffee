@@ -5,33 +5,9 @@ Uso: python3 texturas.py [aletas duelas moleteado corriente linea anillo]   → 
 import sys
 import numpy as np
 from manifold3d import Manifold
-from shapely.geometry import Point, Polygon, box
-from shapely.ops import unary_union
 import pliegue as p
+from pliegue import base, libre, rampa, anillo
 S = p.D / "stl/texturas"; S.mkdir(parents=True, exist_ok=True)
-
-
-def base(t, hondo, pared, du=.3):
-    """Línea media lisa con hueco interior libre = el del papel, aunque la textura entre `hondo` hacia dentro."""
-    c = p.TALLAS[t]; a = (c["papel"] + p.JUEGO) / 2 + hondo + pared / 2; b = p.FONDO / 2 + hondo + pared / 2
-    e = [Point(x * (a - r), y * (b - r)).buffer(r, quad_segs=90) for x in (-1, 1) for y, r in ((-1, p.RD), (1, p.RA))]
-    l = unary_union(e).convex_hull.exterior; L = l.length; m = int(L / du); u = np.arange(m) / m * L
-    q = np.array([l.interpolate(v).coords[0] for v in u]); d = np.roll(q, -1, 0) - np.roll(q, 1, 0); d /= np.linalg.norm(d, axis=1)[:, None]
-    n = np.c_[d[:, 1], -d[:, 0]]; n *= np.sign(np.sum(n * q))
-    u0 = u[np.argmin(np.hypot(q[:, 0] + .2 * a, q[:, 1] + b))]      # el dibujo se reparte desde el frente
-    return q, n, (u - u0) % L, L
-
-
-def libre(b, z):
-    """Pendiente que aún se puede hundir la lámina sin pasar de 45°, descontando la apertura del pie y la inclinación."""
-    q, n, u, L = b; yb = q[:, 1].max(); s = np.pi / 2 / p.ALTO_PIE * np.cos(np.pi / 2 * min(z / p.ALTO_PIE, 1))
-    return np.clip(.88 - s * (p.VUELO + p.TALON * (q[:, 1] + yb) / (2 * yb) * np.abs(n[:, 1])) + p.INC * n[:, 1], 0, .74)
-
-
-def rampa(b, z, alto, h, pie=3.0, labio=5.0):
-    """Hondura del dibujo: arranca y termina en plano recto, como los chaflanes de la Meseta, no fundida."""
-    g = sum((libre(b, v) * .25 for v in np.arange(pie, min(z, p.ALTO_PIE + 8), .25)), np.zeros(len(alto)))
-    return np.clip(np.minimum(g, (alto - labio - z) * .74), 0, h)
 
 
 def funde(x, paso, s):                                       # suaviza un perfil periódico lo justo para que la lámina doble (radio ≥ media pared)
@@ -47,8 +23,7 @@ def aletas(b, z, alto, n=63):
     f, _ = reparto(b, n=n); return 0 * f, np.where(f < .48, 2.5, 0)
 def duelas(b, z, alto):
     f, _ = reparto(b, 7.6); g = funde(np.clip(1 - f / 1.5, 0, 1) ** .8, b[3] / len(f), .34); return -np.minimum(g * 1.6, rampa(b, z, alto, 9)), 0 * f
-def moleteado(b, z, alto, labio=5.0):
-    u, L = b[2], b[3]; n = int(L / 2.9); return -np.minimum(.36, rampa(b, z, alto, 9, labio=labio) / 2) * (1 - np.cos(2 * np.pi * u * n / L)), 0 * u
+def moleteado(b, z, alto, labio=5.0): return p.moleteado(b, z, alto, labio), 0 * alto      # la elegida: vive en pliegue.py
 def corriente(b, z, alto, N=8):
     g = (alto - 1.0) / (N + .25); v = (alto - z) / g; k = np.round(v); f = np.abs(v - k) * g; on = (k >= 1) & (k <= N)
     w = np.minimum(1.9, .42 * g); return -np.where(on, np.clip(w - f, 0, None) * libre(b, max(z - 1, 0)), 0), 0 * alto
@@ -58,14 +33,6 @@ def anillo_laton(b, z, alto):
     d, e = moleteado(b, z, alto, BAJA + 2.6); return d + linea(b, z, alto)[0], e
 T = dict(aletas=(aletas, .92, 0, .12, 1.0), aletas42=(lambda *a: aletas(*a, n=42), .92, 0, .12, 1.0), duelas=(duelas, .92, 1.6, .25, 1.0), moleteado=(moleteado, .92, .72, .2, 1.2), corriente=(corriente, .92, 1.5, .7, .35),
          linea=(linea, 1.32, 1.0, .7, .3), anillo=(anillo_laton, .92, 1.0, .2, .4))
-
-
-def anillo(b, pared, disp, fuera, z, ch=0.):
-    q, n, u, L = b; yb = q[:, 1].max(); c = 1 - np.sin(np.pi / 2 * min(z / p.ALTO_PIE, 1))
-    m = q + n * (disp + p.VUELO * c)[:, None]; m[:, 1] += p.TALON * c * (q[:, 1] + yb) / (2 * yb)
-    d = np.roll(m, -1, 0) - np.roll(m, 1, 0); d /= np.linalg.norm(d, axis=1)[:, None]
-    k = np.c_[d[:, 1], -d[:, 0]]; k *= np.sign(np.sum(k * n, 1))[:, None]
-    return m + k * (pared / 2 - ch + fuera)[:, None], m - k * pared / 2
 
 
 def solido(nombre, t="02"):

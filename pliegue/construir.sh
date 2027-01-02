@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."; mkdir -p pliegue/gcode pliegue/proyectos
 REF=orbita/Dripcoffee-Orbita-NEGRO-CC2.3mf                   # PETG: perfil rápido de la Órbita (temperaturas y anti-hilos de la Meseta)
 AJ=(--ajuste ironing_type="no ironing"                       # no hay caras planas a la vista
     --ajuste seam_position=back                              # costura en el respaldo
-    --ajuste outer_wall_acceleration=5000)                   # valor de fábrica CC2: con 2000 los pliegues frenaban la máquina (02: 2 h 03 → 1 h 46)
+    --ajuste outer_wall_acceleration=5000)                   # valor de fábrica CC2: con 2000 la trama frenaba la máquina (02: 2 h 03 → 1 h 46)
 python3 hexaorden-cafe/juego/perfil_pla.py "0.20mm Standard" pliegue/perfil_pla.json >/dev/null
 una() { # material talla
   local m=$1 t=$2 P G d; P=pliegue/proyectos/Dripcoffee-Pliegue-V60-$t-$m-CC2.3mf; G=pliegue/gcode/Pliegue-V60-$t-$m-CC2.gcode

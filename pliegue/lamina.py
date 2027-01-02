@@ -14,6 +14,6 @@ if __name__ == "__main__":
     for i, (n, t) in enumerate((("vacio", "Vacío"), ("detras", "Por detrás: el pie da la base"), ("frente", "De frente"))):
         im.paste(Image.open(D / f"render/{n}.png").convert("RGB").resize((c, c), Image.LANCZOS), (M + i * (c + G), y)); d.text((M + i * (c + G), y + c + 14), t, font=f("Medium", 24), fill=TINTA)
     y += c + 84
-    for i, (t, v) in enumerate((("TALLA 01", "119 × 65 × 79 mm"), ("TALLA 02", "140 × 67 × 94 mm"), ("IMPRESIÓN EN PETG", f"01 · {sys.argv[1]}\n02 · {sys.argv[2]}"), ("CAPACIDAD", "Pila de 39 mm"))):
+    for i, (t, v) in enumerate((("TALLA 01", "118 × 64 × 79 mm"), ("TALLA 02", "139 × 66 × 94 mm"), ("IMPRESIÓN EN PETG", f"01 · {sys.argv[1]}\n02 · {sys.argv[2]}"), ("CAPACIDAD", "Pila de 37 mm"))):
         x = M + i * (a // 4 + 8); d.text((x, y), t, font=f("SemiBold", 21), fill=PIEDRA); d.multiline_text((x, y + 36), v, font=f("Medium", 32), fill=TINTA, spacing=10)
     im.crop((0, 0, W, y + 160)).save(D / "lamina_pliegue.png"); print(im.size, y)
